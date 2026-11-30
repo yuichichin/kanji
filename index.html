@@ -5,8 +5,8 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
  <meta name="apple-mobile-web-app-capable" content="yes" />
  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
- <meta name="apple-mobile-web-app-title" content="名中・南山対策" />
- <title>名古屋・南山中 受験対策｜漢字・語句ロック解除</title>
+ <meta name="apple-mobile-web-app-title" content="中学受験対策" />
+ <title>中学受験対策｜漢字・語句ロック解除</title>
  <style>
  :root {
  color-scheme: light;
@@ -951,19 +951,23 @@
  <div class="brand">
  <div class="brand-icon">漢</div>
  <div>
- <h1 class="brand-title">名古屋・南山中対策 漢字・語句ロック</h1>
+ <h1 class="brand-title">中学受験対策 漢字・語句ロック</h1>
  <p class="brand-sub">同音異義語・熟語構成・接続詞・故事成語・小4〜6漢字（完全オフライン）</p>
  </div>
  </div>
 
  <div class="header-actions">
+ <button id="historyBtn" type="button" class="icon-btn">
+ <span>📊</span>
+ <span>履歴</span>
+ </button>
  <button id="soundToggleBtn" type="button" aria-label="効果音の切り替え" class="icon-btn">
  <span id="soundIcon">🔊</span>
  <span class="sound-label" id="soundLabel">音ON</span>
  </button>
  <button id="settingsBtn" type="button" class="icon-btn">
  <span>⚙️</span>
- <span>保護者設定</span>
+ <span>設定</span>
  </button>
  </div>
  </header>
@@ -1024,13 +1028,13 @@
 
  <div class="hw-actions">
  <button id="checkHandwritingBtn" type="button" class="primary-btn">
- お手本を見て確認する
+ 自動で採点する
  </button>
- <p id="drawHintMsg" class="draw-hint">まずは上のマスに漢字を書いてみよう</p>
+ <p id="drawHintMsg" class="draw-hint">まずは上のマスに漢字を書いてみよう（形と画数を自動判定します）</p>
 
  <div id="selfGradeBtns" class="grade-grid hidden">
  <button id="retryWriteBtn" type="button" class="btn-retry">もう一回書く</button>
- <button id="confirmWriteBtn" type="button" class="btn-pass">正しく書けた！(正解)</button>
+ <button id="confirmWriteBtn" type="button" class="btn-pass">次の問題へ →</button>
  </div>
  </div>
  </div>
@@ -1052,7 +1056,7 @@
  <span class="clear-pill">10問クリア達成！</span>
  <h2 class="unlock-title">ロック解除できます！</h2>
  <p class="unlock-desc">
- 名古屋中・南山中受験レベルの漢字・語句テストを10問クリアしました！下のボタンでロックを解除してください。
+ 中学受験レベルの漢字・語句テストを10問クリアしました！下のボタンでロックを解除してください。
  </p>
 
  <a id="shortcutLaunchLink" href="shortcuts://run-shortcut?name=%E6%BC%A2%E5%AD%97%E3%82%AF%E3%83%AA%E3%82%A2%E8%A7%A3%E9%99%A4" class="shortcut-btn">
@@ -1074,6 +1078,26 @@
  </main>
 
  <div id="toast" class="toast hidden"></div>
+ </div>
+
+
+ <!-- History Modal -->
+ <div id="historyModal" class="modal-backdrop hidden">
+ <div class="modal-panel">
+ <div class="modal-head">
+ <h3 class="modal-title">📊 学習履歴・まちがえた問題</h3>
+ <button id="closeHistoryBtn" type="button" class="close-x">✕</button>
+ </div>
+
+ <div id="historySummary" class="guide-box" style="margin-bottom:14px;"></div>
+
+ <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+ <span style="font-size:13px; font-weight:800; color:#334155;">最近の解答履歴（最新50件）</span>
+ <button id="clearHistoryBtn" type="button" class="tool-btn" style="font-size:11px;">履歴を消す</button>
+ </div>
+
+ <div id="historyList" style="display:flex; flex-direction:column; gap:8px; max-height:48vh; overflow-y:auto;"></div>
+ </div>
  </div>
 
  <!-- Parent Settings Modal -->
@@ -1138,6 +1162,7 @@
 
  const TARGET_CORRECT = 10;
  const STORAGE_KEY = "kanji_lock_nagoya_nanzan_v1";
+ const HISTORY_KEY = "kanji_lock_nagoya_nanzan_history_v1";
 
  let state = {
  correctCount: 0,
@@ -1150,13 +1175,24 @@
  answered: false,
  usedKanjiIndices: [],
  usedVocabIndices: [],
+ lastType: null,
+ sameTypeCount: 0,
  traceVisible: false,
  strokes: [],
  currentStroke: null,
  isDrawing: false,
  pendingResetOnReturn: false,
- playQuestionSound: false
+ playQuestionSound: false,
+ history: []
  };
+
+ try {
+ const savedHist = localStorage.getItem(HISTORY_KEY);
+ if (savedHist) {
+ const parsedHist = JSON.parse(savedHist);
+ if (Array.isArray(parsedHist)) state.history = parsedHist;
+ }
+ } catch (e) {}
 
  try {
  const saved = localStorage.getItem(STORAGE_KEY);
@@ -1445,18 +1481,24 @@
  return Math.random() < 0.5 ? "radical" : "strokes";
  }
  if (state.mode === "handwriting") return "handwriting";
- if (state.mode === "auto_only") {
- const r = Math.random();
- if (r < 0.45) return "vocab";
- if (r < 0.75) return "reading";
- return Math.random() < 0.5 ? "radical" : "strokes";
- }
 
- const roll = Math.random();
- if (roll < 0.40) return "vocab";
- if (roll < 0.66) return "reading";
- if (roll < 0.82) return Math.random() < 0.5 ? "radical" : "strokes";
- return "handwriting";
+ const pool = state.mode === "auto_only"
+ ? ["vocab", "vocab", "reading", "reading", "radical", "strokes"]
+ : ["vocab", "vocab", "reading", "reading", "radical", "strokes", "handwriting"];
+
+ let candidates = pool;
+ if (state.lastType && state.sameTypeCount >= 1) {
+ const filtered = pool.filter((t) => t !== state.lastType);
+ if (filtered.length > 0) candidates = filtered;
+ }
+ const picked = candidates[Math.floor(Math.random() * candidates.length)];
+ if (picked === state.lastType) {
+ state.sameTypeCount += 1;
+ } else {
+ state.lastType = picked;
+ state.sameTypeCount = 1;
+ }
+ return picked;
  }
 
  function formatHighlightedContext(ctxStr) {
@@ -1572,6 +1614,7 @@
 
  state.answered = false;
  feedbackArea.classList.add("hidden");
+ nextBtn.classList.remove("hidden");
  const qType = chooseQuestionType();
  const questionMeta = document.getElementById("questionMeta");
 
@@ -1680,6 +1723,12 @@
  }
  });
 
+ const qObj = state.currentQuestion;
+ const qLabel = qObj.qType === "vocab"
+ ? `${qObj.item.category}: ${qObj.item.answer}`
+ : `漢字「${qObj.item.kanji}」(${qObj.qType === "reading" ? "読み" : qObj.qType === "radical" ? "部首" : "画数"})`;
+ addHistoryEntry(qLabel, isCorrect, `選択: ${selected} / 正解: ${correctValue}`);
+
  if (isCorrect) {
  state.correctCount += 1;
  state.streak += 1;
@@ -1762,26 +1811,187 @@
  traceOverlay.classList.toggle("hidden", !state.traceVisible);
  });
 
+ function addHistoryEntry(label, ok, detail) {
+ const now = new Date();
+ const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+ state.history.unshift({ time: timeStr, label, ok, detail });
+ if (state.history.length > 50) state.history = state.history.slice(0, 50);
+ try {
+ localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+ } catch (e) {}
+ }
+
+ function evaluateHandwriting(kanji, expectedStrokes) {
+ const size = 128;
+ const userC = document.createElement("canvas");
+ userC.width = size;
+ userC.height = size;
+ const uCtx = userC.getContext("2d");
+
+ const rect = drawCanvas.getBoundingClientRect();
+ const sx = size / (rect.width || 240);
+ const sy = size / (rect.height || 240);
+ uCtx.lineCap = "round";
+ uCtx.lineJoin = "round";
+ uCtx.strokeStyle = "#000000";
+ uCtx.lineWidth = 10;
+
+ state.strokes.forEach((pts) => {
+ if (!pts || pts.length === 0) return;
+ uCtx.beginPath();
+ uCtx.moveTo(pts[0].x * sx, pts[0].y * sy);
+ if (pts.length === 1) {
+ uCtx.lineTo(pts[0].x * sx + 0.5, pts[0].y * sy + 0.5);
+ } else {
+ for (let i = 1; i < pts.length; i++) {
+ uCtx.lineTo(pts[i].x * sx, pts[i].y * sy);
+ }
+ }
+ uCtx.stroke();
+ });
+
+ const refC = document.createElement("canvas");
+ refC.width = size;
+ refC.height = size;
+ const rCtx = refC.getContext("2d");
+ rCtx.fillStyle = "#000000";
+ rCtx.textAlign = "center";
+ rCtx.textBaseline = "middle";
+ rCtx.font = "92px 'Hiragino Mincho ProN', 'Yu Mincho', 'Hiragino Sans', serif";
+ rCtx.fillText(kanji, size / 2, size / 2 + 4);
+
+ // Dilate reference slightly (3px blur) for tolerant human handwriting matching
+ const refBlurC = document.createElement("canvas");
+ refBlurC.width = size;
+ refBlurC.height = size;
+ const rbCtx = refBlurC.getContext("2d");
+ rbCtx.filter = "blur(3.5px)";
+ rbCtx.drawImage(refC, 0, 0);
+
+ const uData = uCtx.getImageData(0, 0, size, size).data;
+ const rData = rCtx.getImageData(0, 0, size, size).data;
+ const rbData = rbCtx.getImageData(0, 0, size, size).data;
+
+ let userInk = 0;
+ let userOnRef = 0;
+ let refInk = 0;
+ let refCovered = 0;
+ let minX = size, maxX = 0, minY = size, maxY = 0;
+
+ // Dilate user strokes virtually using 3x3 check via blurred user canvas
+ const userBlurC = document.createElement("canvas");
+ userBlurC.width = size;
+ userBlurC.height = size;
+ const ubCtx = userBlurC.getContext("2d");
+ ubCtx.filter = "blur(3.5px)";
+ ubCtx.drawImage(userC, 0, 0);
+ const ubData = ubCtx.getImageData(0, 0, size, size).data;
+
+ for (let y = 0; y < size; y++) {
+ for (let x = 0; x < size; x++) {
+ const idx = (y * size + x) * 4 + 3;
+ const uAlpha = uData[idx];
+ const rAlpha = rData[idx];
+ const rbAlpha = rbData[idx];
+ const ubAlpha = ubData[idx];
+
+ if (uAlpha > 40) {
+ userInk++;
+ if (x < minX) minX = x;
+ if (x > maxX) maxX = x;
+ if (y < minY) minY = y;
+ if (y > maxY) maxY = y;
+ if (rbAlpha > 22) userOnRef++;
+ }
+ if (rAlpha > 40) {
+ refInk++;
+ if (ubAlpha > 22) refCovered++;
+ }
+ }
+ }
+
+ const precision = userInk > 0 ? userOnRef / userInk : 0;
+ const recall = refInk > 0 ? refCovered / refInk : 0;
+ const strokeCount = state.strokes.length;
+ const strokeDiff = Math.abs(strokeCount - expectedStrokes);
+ const maxAllowedDiff = Math.max(2, Math.ceil(expectedStrokes * 0.35));
+ const boxW = maxX - minX;
+ const boxH = maxY - minY;
+ const bigEnough = boxW >= 28 && boxH >= 28;
+
+ const shapeScore = Math.round(((precision * 0.55) + (recall * 0.45)) * 100);
+ const passed = bigEnough && strokeDiff <= maxAllowedDiff && precision >= 0.48 && recall >= 0.42;
+
+ return { passed, shapeScore, strokeCount, expectedStrokes, bigEnough, strokeDiff, maxAllowedDiff };
+ }
+
  checkHandwritingBtn.addEventListener("click", () => {
+ if (state.answered) return;
  const { item } = state.currentQuestion;
+ const res = evaluateHandwriting(item.kanji, item.strokes);
+
  modelKanjiChar.textContent = item.kanji;
  modelKanjiInfo.textContent = `読み：${item.reading} ／ ${item.strokes}画 ／ 部首：${item.radical}`;
  modelRevealBox.classList.remove("hidden");
- checkHandwritingBtn.classList.add("hidden");
- selfGradeBtns.classList.remove("hidden");
- });
 
- document.getElementById("retryWriteBtn").addEventListener("click", () => {
- resetHandwritingPad();
- });
+ const retryBtn = document.getElementById("retryWriteBtn");
+ const confirmBtn = document.getElementById("confirmWriteBtn");
 
- document.getElementById("confirmWriteBtn").addEventListener("click", () => {
- if (state.answered) return;
+ if (res.passed) {
  state.answered = true;
  state.correctCount += 1;
  state.streak += 1;
  playTone("correct");
  renderProgress();
+ addHistoryEntry(`手書き「${item.kanji}」`, true, `自動判定OK（形の一致度 ${res.shapeScore}%／${res.strokeCount}画）`);
+
+ feedbackArea.className = "feedback-banner ok";
+ feedbackTitle.textContent = `⭕ せいかい！（自動判定：一致度 ${res.shapeScore}%）`;
+ feedbackDetail.textContent = `「${item.kanji}」（${item.strokes}画・部首：${item.radical}）がしっかり書けました！`;
+ feedbackArea.classList.remove("hidden");
+ checkHandwritingBtn.classList.add("hidden");
+ nextBtn.textContent = state.correctCount >= TARGET_CORRECT ? "クリア画面へ →" : "次の問題へ →";
+ } else {
+ state.streak = 0;
+ playTone("wrong");
+ renderProgress();
+ let reason = "お手本と形がちがうようです。";
+ if (!res.bigEnough) {
+ reason = "もう少しマスいっぱいに大きく書いてみよう。";
+ } else if (res.strokeDiff > res.maxAllowedDiff) {
+ reason = `画数がちがうようです（書いた数：${res.strokeCount}画 ／ お手本：${res.expectedStrokes}画）。`;
+ }
+ addHistoryEntry(`手書き「${item.kanji}」`, false, `再挑戦（一致度 ${res.shapeScore}%／${res.strokeCount}画）`);
+
+ feedbackArea.className = "feedback-banner ng";
+ feedbackTitle.textContent = `❌ もう一回書いてみよう（一致度 ${res.shapeScore}%）`;
+ feedbackDetail.textContent = reason + " 右のお手本を見て書き直してね。";
+ feedbackArea.classList.remove("hidden");
+ nextBtn.classList.add("hidden");
+ checkHandwritingBtn.classList.add("hidden");
+ selfGradeBtns.classList.remove("hidden");
+ retryBtn.textContent = "書き直す";
+ confirmBtn.textContent = "正しく書けたので次へ";
+ }
+ });
+
+ document.getElementById("retryWriteBtn").addEventListener("click", () => {
+ feedbackArea.classList.add("hidden");
+ nextBtn.classList.remove("hidden");
+ nextBtn.classList.remove("hidden");
+ resetHandwritingPad();
+ });
+
+ document.getElementById("confirmWriteBtn").addEventListener("click", () => {
+ if (state.answered) return;
+ const { item } = state.currentQuestion;
+ state.answered = true;
+ state.correctCount += 1;
+ state.streak += 1;
+ playTone("correct");
+ addHistoryEntry(`手書き「${item.kanji}」`, true, "保護者・本人確認で合格");
+ renderProgress();
+ nextBtn.classList.remove("hidden");
 
  if (state.correctCount >= TARGET_CORRECT) {
  showUnlockScreen();
@@ -1789,6 +1999,56 @@
  showToast(`ナイス！あと ${TARGET_CORRECT - state.correctCount} 問`);
  loadNextQuestion();
  }
+ });
+
+ // History Modal Logic
+ const historyModal = document.getElementById("historyModal");
+ const historySummary = document.getElementById("historySummary");
+ const historyList = document.getElementById("historyList");
+
+ function renderHistoryModal() {
+ const total = state.history.length;
+ const okCount = state.history.filter((h) => h.ok).length;
+ const rate = total > 0 ? Math.round((okCount / total) * 100) : 0;
+ historySummary.innerHTML = `<p>これまでの成績</p><div>合計 <strong>${total}問</strong> 解答 ／ 正解 <strong>${okCount}問</strong>（正答率 <strong>${rate}%</strong>）</div>`;
+
+ historyList.innerHTML = "";
+ if (total === 0) {
+ historyList.innerHTML = `<p style="font-size:13px; color:#64748b; text-align:center; padding:16px 0;">まだ履歴がありません。問題を解くとここに記録されます。</p>`;
+ return;
+ }
+ state.history.forEach((h) => {
+ const row = document.createElement("div");
+ row.style.cssText = `padding:10px 12px; border-radius:12px; border:1px solid ${h.ok ? "#a7f3d0" : "#fecdd3"}; background:${h.ok ? "#f0fdf4" : "#fff1f2"}; font-size:12px;`;
+ row.innerHTML = `
+ <div style="display:flex; justify-content:space-between; font-weight:800; color:${h.ok ? "#065f46" : "#9f1239"}; margin-bottom:2px;">
+ <span>${h.ok ? "⭕" : "❌"} ${h.label}</span>
+ <span style="color:#64748b; font-weight:600;">${h.time}</span>
+ </div>
+ <div style="color:#475569;">${h.detail}</div>
+ `;
+ historyList.appendChild(row);
+ });
+ }
+
+ document.getElementById("historyBtn").addEventListener("click", () => {
+ renderHistoryModal();
+ historyModal.classList.remove("hidden");
+ });
+
+ document.getElementById("closeHistoryBtn").addEventListener("click", () => {
+ historyModal.classList.add("hidden");
+ });
+
+ historyModal.addEventListener("click", (e) => {
+ if (e.target === historyModal) historyModal.classList.add("hidden");
+ });
+
+ document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+ state.history = [];
+ try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+ renderHistoryModal();
+ showToast("履歴を消去しました");
  });
 
  nextBtn.addEventListener("click", loadNextQuestion);
