@@ -524,10 +524,26 @@
  text-align: center;
  }
 
+ .hw-left-tools {
+ display: flex;
+ flex-direction: row;
+ justify-content: center;
+ gap: 8px;
+ }
+
+ .hw-side-col {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 12px;
+ width: 100%;
+ max-width: 220px;
+ }
+
  .hw-actions {
  width: 100%;
- max-width: 420px;
- margin-top: 20px;
+ margin-top: 0;
  }
 
  .primary-btn {
@@ -932,9 +948,11 @@
  .prompt-sentence { font-size: 28px; }
  .big-kanji { font-size: 76px; }
  .choice-grid { grid-template-columns: 1fr 1fr; }
- .pad-row { flex-direction: row; }
- .canvas-box, .model-box { width: 256px; }
- .canvas-box { height: 256px; }
+ .pad-row { flex-direction: row; align-items: center; justify-content: center; gap: 16px; }
+ .hw-left-tools { flex-direction: column; align-items: stretch; min-width: 110px; }
+ .canvas-box, .model-box { width: 220px; }
+ .canvas-box { height: 220px; }
+ .model-char { font-size: 92px; }
  .feedback-banner { flex-direction: row; align-items: center; justify-content: space-between; }
  .next-btn { align-self: auto; }
  .unlock-card { padding: 36px; }
@@ -1005,6 +1023,11 @@
  <!-- Handwriting Area -->
  <div id="handwritingArea" class="handwriting-area hidden">
  <div class="pad-row">
+ <div class="hw-left-tools">
+ <button id="undoBtn" type="button" class="tool-btn">↩ ひとつ戻す</button>
+ <button id="clearBtn" type="button" class="tool-btn">🗑 けす</button>
+ </div>
+
  <div class="pad-col">
  <div class="canvas-box">
  <div id="traceOverlay" class="trace-overlay hidden">
@@ -1013,28 +1036,28 @@
  <canvas id="drawCanvas"></canvas>
  </div>
  <div class="pad-tools">
- <button id="undoBtn" type="button" class="tool-btn">↩ ひとつ戻す</button>
- <button id="clearBtn" type="button" class="tool-btn">🗑 けす</button>
  <button id="traceToggleBtn" type="button" class="tool-btn amber">👁 うすくお手本</button>
  </div>
  </div>
 
+ <div class="hw-side-col">
  <div id="modelRevealBox" class="model-box hidden">
  <span class="model-label">お手本</span>
  <div id="modelKanjiChar" class="kanji-font model-char"></div>
  <p id="modelKanjiInfo" class="model-info"></p>
- </div>
  </div>
 
  <div class="hw-actions">
  <button id="checkHandwritingBtn" type="button" class="primary-btn">
  自動で採点する
  </button>
- <p id="drawHintMsg" class="draw-hint">まずは上のマスに漢字を書いてみよう（形と画数を自動判定します）</p>
+ <p id="drawHintMsg" class="draw-hint">マスに漢字を書いてから押してね</p>
 
  <div id="selfGradeBtns" class="grade-grid hidden">
  <button id="retryWriteBtn" type="button" class="btn-retry">もう一回書く</button>
  <button id="confirmWriteBtn" type="button" class="btn-pass">次の問題へ →</button>
+ </div>
+ </div>
  </div>
  </div>
  </div>
@@ -1823,28 +1846,49 @@
 
  function evaluateHandwriting(kanji, expectedStrokes) {
  const size = 128;
+ const rect = drawCanvas.getBoundingClientRect();
+ const cw = rect.width || 220;
+ const ch = rect.height || 220;
+
+ // Find bounding box of user strokes so position/size differences don't penalize
+ let rawMinX = cw, rawMaxX = 0, rawMinY = ch, rawMaxY = 0;
+ state.strokes.forEach((pts) => {
+ pts.forEach((p) => {
+ if (p.x < rawMinX) rawMinX = p.x;
+ if (p.x > rawMaxX) rawMaxX = p.x;
+ if (p.y < rawMinY) rawMinY = p.y;
+ if (p.y > rawMaxY) rawMaxY = p.y;
+ });
+ });
+
+ const rawW = Math.max(1, rawMaxX - rawMinX);
+ const rawH = Math.max(1, rawMaxY - rawMinY);
+ const bigEnough = rawW >= cw * 0.18 && rawH >= ch * 0.18;
+
+ // Normalize user drawing into a centered 88x88 box inside 128x128
+ const targetBox = 88;
+ const scale = targetBox / Math.max(rawW, rawH);
+ const offsetX = (size - rawW * scale) / 2 - rawMinX * scale;
+ const offsetY = (size - rawH * scale) / 2 - rawMinY * scale;
+
  const userC = document.createElement("canvas");
  userC.width = size;
  userC.height = size;
  const uCtx = userC.getContext("2d");
-
- const rect = drawCanvas.getBoundingClientRect();
- const sx = size / (rect.width || 240);
- const sy = size / (rect.height || 240);
  uCtx.lineCap = "round";
  uCtx.lineJoin = "round";
  uCtx.strokeStyle = "#000000";
- uCtx.lineWidth = 10;
+ uCtx.lineWidth = 9;
 
  state.strokes.forEach((pts) => {
  if (!pts || pts.length === 0) return;
  uCtx.beginPath();
- uCtx.moveTo(pts[0].x * sx, pts[0].y * sy);
+ uCtx.moveTo(pts[0].x * scale + offsetX, pts[0].y * scale + offsetY);
  if (pts.length === 1) {
- uCtx.lineTo(pts[0].x * sx + 0.5, pts[0].y * sy + 0.5);
+ uCtx.lineTo(pts[0].x * scale + offsetX + 0.5, pts[0].y * scale + offsetY + 0.5);
  } else {
  for (let i = 1; i < pts.length; i++) {
- uCtx.lineTo(pts[i].x * sx, pts[i].y * sy);
+ uCtx.lineTo(pts[i].x * scale + offsetX, pts[i].y * scale + offsetY);
  }
  }
  uCtx.stroke();
@@ -1860,53 +1904,37 @@
  rCtx.font = "92px 'Hiragino Mincho ProN', 'Yu Mincho', 'Hiragino Sans', serif";
  rCtx.fillText(kanji, size / 2, size / 2 + 4);
 
- // Dilate reference slightly (3px blur) for tolerant human handwriting matching
+ // Generous tolerance radius (7px blur) for natural child handwriting
  const refBlurC = document.createElement("canvas");
  refBlurC.width = size;
  refBlurC.height = size;
  const rbCtx = refBlurC.getContext("2d");
- rbCtx.filter = "blur(3.5px)";
+ rbCtx.filter = "blur(7px)";
  rbCtx.drawImage(refC, 0, 0);
 
- const uData = uCtx.getImageData(0, 0, size, size).data;
- const rData = rCtx.getImageData(0, 0, size, size).data;
- const rbData = rbCtx.getImageData(0, 0, size, size).data;
-
- let userInk = 0;
- let userOnRef = 0;
- let refInk = 0;
- let refCovered = 0;
- let minX = size, maxX = 0, minY = size, maxY = 0;
-
- // Dilate user strokes virtually using 3x3 check via blurred user canvas
  const userBlurC = document.createElement("canvas");
  userBlurC.width = size;
  userBlurC.height = size;
  const ubCtx = userBlurC.getContext("2d");
- ubCtx.filter = "blur(3.5px)";
+ ubCtx.filter = "blur(7px)";
  ubCtx.drawImage(userC, 0, 0);
+
+ const uData = uCtx.getImageData(0, 0, size, size).data;
+ const rData = rCtx.getImageData(0, 0, size, size).data;
+ const rbData = rbCtx.getImageData(0, 0, size, size).data;
  const ubData = ubCtx.getImageData(0, 0, size, size).data;
 
- for (let y = 0; y < size; y++) {
- for (let x = 0; x < size; x++) {
- const idx = (y * size + x) * 4 + 3;
- const uAlpha = uData[idx];
- const rAlpha = rData[idx];
- const rbAlpha = rbData[idx];
- const ubAlpha = ubData[idx];
-
- if (uAlpha > 40) {
+ let userInk = 0, userOnRef = 0, refInk = 0, refCovered = 0;
+ for (let i = 3; i < uData.length; i += 4) {
+ const uA = uData[i];
+ const rA = rData[i];
+ if (uA > 35) {
  userInk++;
- if (x < minX) minX = x;
- if (x > maxX) maxX = x;
- if (y < minY) minY = y;
- if (y > maxY) maxY = y;
- if (rbAlpha > 22) userOnRef++;
+ if (rbData[i] > 12) userOnRef++;
  }
- if (rAlpha > 40) {
+ if (rA > 35) {
  refInk++;
- if (ubAlpha > 22) refCovered++;
- }
+ if (ubData[i] > 12) refCovered++;
  }
  }
 
@@ -1914,13 +1942,10 @@
  const recall = refInk > 0 ? refCovered / refInk : 0;
  const strokeCount = state.strokes.length;
  const strokeDiff = Math.abs(strokeCount - expectedStrokes);
- const maxAllowedDiff = Math.max(2, Math.ceil(expectedStrokes * 0.35));
- const boxW = maxX - minX;
- const boxH = maxY - minY;
- const bigEnough = boxW >= 28 && boxH >= 28;
+ const maxAllowedDiff = Math.max(3, Math.ceil(expectedStrokes * 0.45));
 
- const shapeScore = Math.round(((precision * 0.55) + (recall * 0.45)) * 100);
- const passed = bigEnough && strokeDiff <= maxAllowedDiff && precision >= 0.48 && recall >= 0.42;
+ const shapeScore = Math.round(((precision * 0.5) + (recall * 0.5)) * 100);
+ const passed = bigEnough && strokeDiff <= maxAllowedDiff && precision >= 0.30 && recall >= 0.28;
 
  return { passed, shapeScore, strokeCount, expectedStrokes, bigEnough, strokeDiff, maxAllowedDiff };
  }
