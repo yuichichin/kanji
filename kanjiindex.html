@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+ <meta name="apple-mobile-web-app-capable" content="yes" />
+ <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+ <meta name="apple-mobile-web-app-title" content="名中・南山対策" />
+ <title>名古屋・南山中 受験対策｜漢字・語句ロック解除</title>
+ <style>
+ :root {
+ color-scheme: light;
+ --bg-grad: linear-gradient(155deg, #eef2ff 0%, #f8fafc 45%, #ecfdf5 100%);
+ --surface: #ffffff;
+ --surface-soft: #f8fafc;
+ --border: #e2e8f0;
+ --text-main: #1e293b;
+ --text-dark: #0f172a;
+ --text-muted: #64748b;
+ --indigo: #4f46e5;
+ --indigo-dark: #4338ca;
+ --indigo-light: #eef2ff;
+ --emerald: #059669;
+ --emerald-dark: #047857;
+ --emerald-light: #ecfdf5;
+ --rose: #e11d48;
+ --rose-light: #fff1f2;
+ --amber-light: #fffbeb;
+ }
+
+ *, *::before, *::after {
+ box-sizing: border-box;
+ }
+
+ html, body {
+ margin: 0;
+ padding: 0;
+ min-height: 100vh;
+ font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+ background: var(--bg-grad);
+ color: var(--text-main);
+ -webkit-font-smoothing: antialiased;
+ -webkit-tap-highlight-color: transparent;
+ }
+
+ button, input, select {
+ font-family: inherit;
+ }
+
+ .hidden {
+ display: none !important;
+ }
+
+ .kanji-font {
+ font-family: "Hiragino Mincho ProN", "Yu Mincho", "Hiragino Sans", serif;
+ }
+
+ .app-shell {
+ max-width: 768px;
+ margin: 0 auto;
+ padding: 16px;
+ min-height: 100vh;
+ display: flex;
+ flex-direction: column;
+ }
+
+ /* Header */
+ .header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ margin-bottom: 16px;
+ }
+
+ .brand {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ }
+
+ .brand-icon {
+ width: 40px;
+ height: 40px;
+ border-radius: 14px;
+ background: var(--indigo);
+ color: #ffffff;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-weight: 800;
+ font-size: 18px;
+ box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);
+ flex-shrink: 0;
+ }
+
+ .brand-title {
+ margin: 0;
+ font-size: 16px;
+ font-weight: 800;
+ color: var(--text-dark);
+ line-height: 1.25;
+ }
+
+ .brand-sub {
+ margin: 2px 0 0;
+ font-size: 12px;
+ color: var(--text-muted);
+ }
+
+ .header-actions {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ flex-shrink: 0;
+ }
+
+ .icon-btn {
+ height: 40px;
+ padding: 0 12px;
+ border-radius: 12px;
+ background: rgba(255, 255, 255, 0.92);
+ border: 1px solid var(--border);
+ color: #334155;
+ font-size: 12px;
+ font-weight: 700;
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ cursor: pointer;
+ box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+ transition: transform 0.12s ease, background-color 0.15s ease;
+ }
+
+ .icon-btn:hover {
+ background: #f8fafc;
+ }
+
+ .icon-btn:active {
+ transform: scale(0.95);
+ }
+
+ .sound-label {
+ display: none;
+ }
+
+ /* Progress Card */
+ .progress-card {
+ background: rgba(255, 255, 255, 0.95);
+ border: 1px solid rgba(226, 232, 240, 0.85);
+ border-radius: 18px;
+ padding: 14px 16px;
+ margin-bottom: 16px;
+ box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+ }
+
+ .progress-top {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ margin-bottom: 10px;
+ }
+
+ .progress-left {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+
+ .progress-text {
+ font-size: 14px;
+ font-weight: 800;
+ color: var(--indigo-dark);
+ }
+
+ .remaining-pill {
+ font-size: 12px;
+ font-weight: 600;
+ padding: 2px 8px;
+ border-radius: 999px;
+ background: var(--indigo-light);
+ color: var(--indigo);
+ }
+
+ .streak-text {
+ font-size: 12px;
+ font-weight: 600;
+ color: var(--text-muted);
+ }
+
+ .stamp-row {
+ display: grid;
+ grid-template-columns: repeat(10, minmax(0, 1fr));
+ gap: 6px;
+ }
+
+ .stamp-slot {
+ height: 32px;
+ border-radius: 10px;
+ background: #f1f5f9;
+ border: 1px solid var(--border);
+ color: #94a3b8;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 12px;
+ font-weight: 700;
+ transition: all 0.2s ease;
+ }
+
+ .stamp-slot.done {
+ background: #10b981;
+ border-color: #10b981;
+ color: #ffffff;
+ font-size: 14px;
+ box-shadow: 0 1px 3px rgba(16, 185, 129, 0.3);
+ }
+
+ /* Main Card */
+ .main-area {
+ flex: 1;
+ display: flex;
+ flex-direction: column;
+ }
+
+ .card {
+ background: var(--surface);
+ border: 1px solid rgba(226, 232, 240, 0.9);
+ border-radius: 24px;
+ padding: 20px;
+ box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+ flex: 1;
+ display: flex;
+ flex-direction: column;
+ justify-content: space-between;
+ animation: popIn 0.25s ease-out;
+ }
+
+ .badge-row {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ margin-bottom: 16px;
+ }
+
+ .mode-badge {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 5px 12px;
+ border-radius: 999px;
+ font-size: 12px;
+ font-weight: 700;
+ }
+
+ .badge-reading { background: #e0e7ff; color: #3730a3; }
+ .badge-radical { background: #ede9fe; color: #5b21b6; }
+ .badge-strokes { background: #e0f2fe; color: #0369a1; }
+ .badge-handwriting { background: #fef3c7; color: #92400e; }
+
+ .meta-text {
+ font-size: 12px;
+ color: #94a3b8;
+ font-weight: 600;
+ }
+
+ .prompt-instruction {
+ margin: 0 0 12px;
+ font-size: 15px;
+ font-weight: 700;
+ color: #475569;
+ }
+
+ .prompt-display {
+ background: var(--surface-soft);
+ border: 1px solid rgba(226, 232, 240, 0.9);
+ border-radius: 18px;
+ padding: 20px 16px;
+ text-align: center;
+ margin-bottom: 22px;
+ }
+
+ .prompt-sentence {
+ margin: 0;
+ font-size: 24px;
+ font-weight: 800;
+ color: var(--text-dark);
+ letter-spacing: 0.03em;
+ line-height: 1.5;
+ }
+
+ .highlight-kanji {
+ display: inline-block;
+ padding: 2px 8px;
+ margin: 0 2px;
+ border-radius: 8px;
+ background: #e0e7ff;
+ color: #3730a3;
+ border: 1px solid #c7d2fe;
+ }
+
+ .blank-kanji {
+ display: inline-block;
+ width: 46px;
+ height: 42px;
+ line-height: 38px;
+ vertical-align: middle;
+ margin: 0 4px;
+ border-radius: 10px;
+ background: #fef3c7;
+ border: 2px dashed #fbbf24;
+ color: #b45309;
+ font-weight: 800;
+ }
+
+ .big-kanji {
+ font-size: 68px;
+ font-weight: 700;
+ color: var(--text-dark);
+ line-height: 1.15;
+ margin-bottom: 6px;
+ }
+
+ .sub-context {
+ margin: 0;
+ font-size: 14px;
+ color: var(--text-muted);
+ font-weight: 600;
+ }
+
+ .reading-hint {
+ margin: 8px 0 0;
+ font-size: 14px;
+ font-weight: 700;
+ color: var(--indigo);
+ }
+
+ /* Choices */
+ .choice-grid {
+ display: grid;
+ grid-template-columns: 1fr;
+ gap: 12px;
+ margin-bottom: 12px;
+ }
+
+ .choice-btn {
+ width: 100%;
+ min-height: 54px;
+ padding: 12px 16px;
+ border-radius: 16px;
+ border: 2px solid var(--border);
+ background: #ffffff;
+ color: var(--text-main);
+ font-size: 17px;
+ font-weight: 700;
+ text-align: center;
+ cursor: pointer;
+ transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+ }
+
+ .choice-btn:hover:not(:disabled) {
+ border-color: #818cf8;
+ background: rgba(238, 242, 255, 0.5);
+ }
+
+ .choice-btn:active:not(:disabled) {
+ transform: scale(0.98);
+ }
+
+ .choice-btn.correct {
+ border-color: #10b981;
+ background: #ecfdf5;
+ color: #065f46;
+ }
+
+ .choice-btn.wrong {
+ border-color: #fb7185;
+ background: #fff1f2;
+ color: #be123c;
+ animation: shake 0.35s ease-in-out;
+ }
+
+ .choice-btn.dimmed {
+ border-color: #f1f5f9;
+ background: #f8fafc;
+ color: #94a3b8;
+ }
+
+ /* Handwriting */
+ .handwriting-area {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ }
+
+ .pad-row {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 20px;
+ width: 100%;
+ }
+
+ .pad-col {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ }
+
+ .canvas-box {
+ position: relative;
+ width: 240px;
+ height: 240px;
+ border-radius: 18px;
+ border: 2px solid #c7d2fe;
+ background-color: #ffffff;
+ background-image:
+ linear-gradient(to right, transparent calc(50% - 0.5px), #cbd5e1 calc(50% - 0.5px), #cbd5e1 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+ linear-gradient(to bottom, transparent calc(50% - 0.5px), #cbd5e1 calc(50% - 0.5px), #cbd5e1 calc(50% + 0.5px), transparent calc(50% + 0.5px));
+ background-size: 100% 100%;
+ box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+ overflow: hidden;
+ }
+
+ .trace-overlay {
+ position: absolute;
+ inset: 0;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ pointer-events: none;
+ user-select: none;
+ }
+
+ .trace-char {
+ font-size: 150px;
+ line-height: 1;
+ color: rgba(203, 213, 225, 0.78);
+ }
+
+ #drawCanvas {
+ position: relative;
+ z-index: 10;
+ width: 100%;
+ height: 100%;
+ display: block;
+ touch-action: none;
+ cursor: crosshair;
+ }
+
+ .pad-tools {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ gap: 8px;
+ margin-top: 12px;
+ }
+
+ .tool-btn {
+ padding: 8px 12px;
+ border-radius: 12px;
+ border: none;
+ background: #f1f5f9;
+ color: #334155;
+ font-size: 12px;
+ font-weight: 700;
+ cursor: pointer;
+ transition: transform 0.1s ease, background-color 0.15s ease;
+ }
+
+ .tool-btn:hover {
+ background: #e2e8f0;
+ }
+
+ .tool-btn:active {
+ transform: scale(0.95);
+ }
+
+ .tool-btn.amber {
+ background: var(--amber-light);
+ border: 1px solid #fde68a;
+ color: #92400e;
+ }
+
+ .tool-btn.amber:hover {
+ background: #fef3c7;
+ }
+
+ .model-box {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ background: rgba(236, 253, 245, 0.85);
+ border: 2px solid #a7f3d0;
+ border-radius: 18px;
+ padding: 16px;
+ width: 240px;
+ animation: popIn 0.25s ease-out;
+ }
+
+ .model-label {
+ font-size: 12px;
+ font-weight: 800;
+ color: var(--emerald-dark);
+ margin-bottom: 4px;
+ }
+
+ .model-char {
+ font-size: 116px;
+ line-height: 1.15;
+ color: var(--text-dark);
+ user-select: none;
+ }
+
+ .model-info {
+ margin: 6px 0 0;
+ font-size: 12px;
+ font-weight: 600;
+ color: #475569;
+ text-align: center;
+ }
+
+ .hw-actions {
+ width: 100%;
+ max-width: 420px;
+ margin-top: 20px;
+ }
+
+ .primary-btn {
+ width: 100%;
+ padding: 14px 20px;
+ border-radius: 16px;
+ border: none;
+ background: var(--indigo);
+ color: #ffffff;
+ font-size: 16px;
+ font-weight: 800;
+ cursor: pointer;
+ box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+ transition: background-color 0.15s ease, transform 0.1s ease;
+ }
+
+ .primary-btn:hover:not(:disabled) {
+ background: var(--indigo-dark);
+ }
+
+ .primary-btn:disabled {
+ background: #cbd5e1;
+ box-shadow: none;
+ cursor: not-allowed;
+ }
+
+ .draw-hint {
+ margin: 6px 0 0;
+ text-align: center;
+ font-size: 12px;
+ color: #94a3b8;
+ }
+
+ .grade-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+ margin-top: 8px;
+ }
+
+ .btn-retry {
+ padding: 14px 12px;
+ border-radius: 16px;
+ background: var(--rose-light);
+ border: 1px solid #fecdd3;
+ color: #be123c;
+ font-size: 14px;
+ font-weight: 800;
+ cursor: pointer;
+ }
+
+ .btn-pass {
+ padding: 14px 12px;
+ border-radius: 16px;
+ border: none;
+ background: var(--emerald);
+ color: #ffffff;
+ font-size: 14px;
+ font-weight: 800;
+ cursor: pointer;
+ box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+ }
+
+ /* Feedback */
+ .feedback-banner {
+ margin-top: 16px;
+ padding: 16px;
+ border-radius: 18px;
+ border: 1px solid transparent;
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+ animation: popIn 0.25s ease-out;
+ }
+
+ .feedback-banner.ok {
+ background: var(--emerald-light);
+ border-color: #a7f3d0;
+ color: #064e3b;
+ }
+
+ .feedback-banner.ng {
+ background: var(--rose-light);
+ border-color: #fecdd3;
+ color: #881337;
+ }
+
+ .feedback-title {
+ margin: 0;
+ font-size: 16px;
+ font-weight: 800;
+ }
+
+ .feedback-detail {
+ margin: 4px 0 0;
+ font-size: 14px;
+ }
+
+ .next-btn {
+ padding: 12px 22px;
+ border-radius: 12px;
+ border: none;
+ background: var(--text-dark);
+ color: #ffffff;
+ font-size: 14px;
+ font-weight: 800;
+ cursor: pointer;
+ align-self: flex-end;
+ flex-shrink: 0;
+ }
+
+ /* Unlock Screen */
+ .unlock-card {
+ background: var(--surface);
+ border: 2px solid #a7f3d0;
+ border-radius: 24px;
+ padding: 28px 20px;
+ text-align: center;
+ box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+ flex: 1;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ animation: popIn 0.25s ease-out;
+ }
+
+ .unlock-icon {
+ width: 76px;
+ height: 76px;
+ border-radius: 22px;
+ background: #d1fae5;
+ color: var(--emerald);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 38px;
+ margin-bottom: 14px;
+ }
+
+ .clear-pill {
+ display: inline-block;
+ padding: 4px 12px;
+ border-radius: 999px;
+ background: #d1fae5;
+ color: #065f46;
+ font-size: 12px;
+ font-weight: 800;
+ margin-bottom: 8px;
+ }
+
+ .unlock-title {
+ margin: 0 0 8px;
+ font-size: 26px;
+ font-weight: 800;
+ color: var(--text-dark);
+ }
+
+ .unlock-desc {
+ margin: 0 0 22px;
+ font-size: 15px;
+ color: #475569;
+ max-width: 420px;
+ line-height: 1.6;
+ }
+
+ .shortcut-btn {
+ width: 100%;
+ max-width: 360px;
+ padding: 16px 24px;
+ border-radius: 18px;
+ background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+ color: #ffffff;
+ font-size: 18px;
+ font-weight: 800;
+ text-decoration: none;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 10px;
+ box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+ transition: transform 0.12s ease;
+ margin-bottom: 8px;
+ }
+
+ .shortcut-btn:active {
+ transform: scale(0.98);
+ }
+
+ .auto-reset-note {
+ margin: 0 0 12px;
+ font-size: 11px;
+ color: #94a3b8;
+ }
+
+ .shortcut-meta {
+ margin: 0 0 22px;
+ font-size: 12px;
+ color: var(--text-muted);
+ }
+
+ .code-tag {
+ padding: 2px 8px;
+ border-radius: 6px;
+ background: #f1f5f9;
+ color: #334155;
+ font-family: monospace;
+ font-weight: 700;
+ }
+
+ .unlock-sub-actions {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ gap: 10px;
+ }
+
+ .sec-btn {
+ padding: 10px 18px;
+ border-radius: 12px;
+ border: none;
+ background: #f1f5f9;
+ color: #334155;
+ font-size: 13px;
+ font-weight: 700;
+ cursor: pointer;
+ }
+
+ .sec-btn.indigo {
+ background: var(--indigo-light);
+ color: var(--indigo-dark);
+ }
+
+ /* Modal */
+ .modal-backdrop {
+ position: fixed;
+ inset: 0;
+ z-index: 40;
+ background: rgba(15, 23, 42, 0.5);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ padding: 16px;
+ }
+
+ .modal-panel {
+ background: #ffffff;
+ border-radius: 24px;
+ max-width: 500px;
+ width: 100%;
+ max-height: 90vh;
+ overflow-y: auto;
+ padding: 24px;
+ box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+ border: 1px solid var(--border);
+ animation: popIn 0.2s ease-out;
+ }
+
+ .modal-head {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ margin-bottom: 18px;
+ }
+
+ .modal-title {
+ margin: 0;
+ font-size: 18px;
+ font-weight: 800;
+ color: var(--text-dark);
+ }
+
+ .close-x {
+ width: 34px;
+ height: 34px;
+ border-radius: 50%;
+ border: none;
+ background: #f1f5f9;
+ color: #475569;
+ font-weight: 800;
+ cursor: pointer;
+ }
+
+ .form-group {
+ margin-bottom: 16px;
+ }
+
+ .form-label {
+ display: block;
+ font-size: 13px;
+ font-weight: 700;
+ color: #334155;
+ margin-bottom: 6px;
+ }
+
+ .form-input {
+ width: 100%;
+ padding: 10px 14px;
+ border-radius: 12px;
+ border: 1px solid #cbd5e1;
+ font-size: 14px;
+ background: #ffffff;
+ color: var(--text-dark);
+ }
+
+ .form-help {
+ margin: 5px 0 0;
+ font-size: 12px;
+ color: var(--text-muted);
+ }
+
+ .modal-actions {
+ display: flex;
+ gap: 8px;
+ margin-bottom: 18px;
+ }
+
+ .save-btn {
+ flex: 1;
+ padding: 12px;
+ border-radius: 12px;
+ border: none;
+ background: var(--indigo);
+ color: #ffffff;
+ font-size: 14px;
+ font-weight: 800;
+ cursor: pointer;
+ }
+
+ .guide-box {
+ background: var(--surface-soft);
+ border: 1px solid var(--border);
+ border-radius: 16px;
+ padding: 14px;
+ font-size: 12px;
+ color: #334155;
+ line-height: 1.65;
+ }
+
+ .guide-box p {
+ margin: 0 0 8px;
+ font-weight: 800;
+ font-size: 13px;
+ color: var(--text-dark);
+ }
+
+ .guide-box ol {
+ margin: 0;
+ padding-left: 18px;
+ }
+
+ .guide-box li + li {
+ margin-top: 6px;
+ }
+
+ /* Toast & Confetti Canvas */
+ .toast {
+ position: fixed;
+ bottom: 20px;
+ left: 50%;
+ transform: translateX(-50%);
+ z-index: 60;
+ padding: 10px 18px;
+ border-radius: 12px;
+ background: var(--text-dark);
+ color: #ffffff;
+ font-size: 12px;
+ font-weight: 700;
+ box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+ }
+
+ #confettiCanvas {
+ position: fixed;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ pointer-events: none;
+ z-index: 50;
+ }
+
+ @keyframes shake {
+ 0%, 100% { transform: translateX(0); }
+ 20% { transform: translateX(-6px); }
+ 40% { transform: translateX(6px); }
+ 60% { transform: translateX(-4px); }
+ 80% { transform: translateX(4px); }
+ }
+
+ @keyframes popIn {
+ 0% { transform: scale(0.94); opacity: 0; }
+ 100% { transform: scale(1); opacity: 1; }
+ }
+
+ @media (min-width: 640px) {
+ .app-shell { padding: 24px 16px; }
+ .brand-title { font-size: 18px; }
+ .sound-label { display: inline; }
+ .stamp-row { gap: 8px; }
+ .stamp-slot { height: 36px; font-size: 13px; }
+ .card { padding: 28px; }
+ .prompt-display { padding: 24px; }
+ .prompt-sentence { font-size: 28px; }
+ .big-kanji { font-size: 76px; }
+ .choice-grid { grid-template-columns: 1fr 1fr; }
+ .pad-row { flex-direction: row; }
+ .canvas-box, .model-box { width: 256px; }
+ .canvas-box { height: 256px; }
+ .feedback-banner { flex-direction: row; align-items: center; justify-content: space-between; }
+ .next-btn { align-self: auto; }
+ .unlock-card { padding: 36px; }
+ .unlock-title { font-size: 30px; }
+ }
+ </style>
+</head>
+<body>
+ <canvas id="confettiCanvas" class="hidden"></canvas>
+
+ <div class="app-shell">
+ <!-- Top Header -->
+ <header class="header">
+ <div class="brand">
+ <div class="brand-icon">漢</div>
+ <div>
+ <h1 class="brand-title">名古屋・南山中対策 漢字・語句ロック</h1>
+ <p class="brand-sub">同音異義語・熟語構成・接続詞・故事成語・小4〜6漢字（完全オフライン）</p>
+ </div>
+ </div>
+
+ <div class="header-actions">
+ <button id="soundToggleBtn" type="button" aria-label="効果音の切り替え" class="icon-btn">
+ <span id="soundIcon">🔊</span>
+ <span class="sound-label" id="soundLabel">音ON</span>
+ </button>
+ <button id="settingsBtn" type="button" class="icon-btn">
+ <span>⚙️</span>
+ <span>保護者設定</span>
+ </button>
+ </div>
+ </header>
+
+ <!-- Progress Card -->
+ <section class="progress-card">
+ <div class="progress-top">
+ <div class="progress-left">
+ <span class="progress-text" id="progressText">0 / 10 問クリア</span>
+ <span class="remaining-pill" id="remainingText">あと 10 問</span>
+ </div>
+ <span class="streak-text" id="streakText">連続正解: 0</span>
+ </div>
+ <div id="stampRow" class="stamp-row"></div>
+ </section>
+
+ <!-- Main Quiz / Unlock Area -->
+ <main class="main-area">
+ <!-- Active Question Card -->
+ <div id="quizCard" class="card">
+ <div>
+ <div class="badge-row">
+ <span id="questionBadge" class="mode-badge badge-reading">📖 読みの4択クイズ</span>
+ <span id="questionMeta" class="meta-text">小学6年生 配当漢字</span>
+ </div>
+
+ <div class="prompt-container">
+ <p id="promptInstruction" class="prompt-instruction"></p>
+ <div id="promptDisplay" class="prompt-display"></div>
+ </div>
+
+ <!-- Multiple Choice Area -->
+ <div id="choiceArea" class="choice-grid"></div>
+
+ <!-- Handwriting Area -->
+ <div id="handwritingArea" class="handwriting-area hidden">
+ <div class="pad-row">
+ <div class="pad-col">
+ <div class="canvas-box">
+ <div id="traceOverlay" class="trace-overlay hidden">
+ <span id="traceChar" class="kanji-font trace-char"></span>
+ </div>
+ <canvas id="drawCanvas"></canvas>
+ </div>
+ <div class="pad-tools">
+ <button id="undoBtn" type="button" class="tool-btn">↩ ひとつ戻す</button>
+ <button id="clearBtn" type="button" class="tool-btn">🗑 けす</button>
+ <button id="traceToggleBtn" type="button" class="tool-btn amber">👁 うすくお手本</button>
+ </div>
+ </div>
+
+ <div id="modelRevealBox" class="model-box hidden">
+ <span class="model-label">お手本</span>
+ <div id="modelKanjiChar" class="kanji-font model-char"></div>
+ <p id="modelKanjiInfo" class="model-info"></p>
+ </div>
+ </div>
+
+ <div class="hw-actions">
+ <button id="checkHandwritingBtn" type="button" class="primary-btn">
+ お手本を見て確認する
+ </button>
+ <p id="drawHintMsg" class="draw-hint">まずは上のマスに漢字を書いてみよう</p>
+
+ <div id="selfGradeBtns" class="grade-grid hidden">
+ <button id="retryWriteBtn" type="button" class="btn-retry">もう一回書く</button>
+ <button id="confirmWriteBtn" type="button" class="btn-pass">正しく書けた！(正解)</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Feedback Banner & Next Button -->
+ <div id="feedbackArea" class="feedback-banner hidden">
+ <div>
+ <p id="feedbackTitle" class="feedback-title"></p>
+ <p id="feedbackDetail" class="feedback-detail"></p>
+ </div>
+ <button id="nextBtn" type="button" class="next-btn">次の問題へ →</button>
+ </div>
+ </div>
+
+ <!-- Unlock Complete Screen -->
+ <div id="unlockCard" class="unlock-card hidden">
+ <div class="unlock-icon">🔓</div>
+ <span class="clear-pill">10問クリア達成！</span>
+ <h2 class="unlock-title">ロック解除できます！</h2>
+ <p class="unlock-desc">
+ 名古屋中・南山中受験レベルの漢字・語句テストを10問クリアしました！下のボタンでロックを解除してください。
+ </p>
+
+ <a id="shortcutLaunchLink" href="shortcuts://run-shortcut?name=%E6%BC%A2%E5%AD%97%E3%82%AF%E3%83%AA%E3%82%A2%E8%A7%A3%E9%99%A4" class="shortcut-btn">
+ <span>🚀</span>
+ <span>ショートカットでロック解除</span>
+ </a>
+ <p class="auto-reset-note">
+ ※ ボタンを押すとショートカットが起動し、テストの進捗は自動でリセットされます
+ </p>
+ <p class="shortcut-meta">
+ 実行するショートカット名: <code id="shortcutNameBadge" class="code-tag">漢字クリア解除</code>
+ </p>
+
+ <div class="unlock-sub-actions">
+ <button id="restartBtn" type="button" class="sec-btn">もう10問チャレンジする</button>
+ <button id="openSetupFromUnlockBtn" type="button" class="sec-btn indigo">ショートカット設定を確認</button>
+ </div>
+ </div>
+ </main>
+
+ <div id="toast" class="toast hidden"></div>
+ </div>
+
+ <!-- Parent Settings Modal -->
+ <div id="settingsModal" class="modal-backdrop hidden">
+ <div class="modal-panel">
+ <div class="modal-head">
+ <h3 class="modal-title">⚙️ 保護者設定・ショートカット連携</h3>
+ <button id="closeSettingsBtn" type="button" class="close-x">✕</button>
+ </div>
+
+ <div class="form-group">
+ <label for="shortcutNameInput" class="form-label">連携するiPadショートカット名</label>
+ <input id="shortcutNameInput" type="text" value="漢字クリア解除" class="form-input" placeholder="例：漢字クリア解除" />
+ <p class="form-help">
+ 10問クリア後に <code class="code-tag">shortcuts://run-shortcut?name=...</code> で呼び出します。
+ </p>
+ </div>
+
+ <div class="form-group">
+ <label for="gradeSelect" class="form-label">対象学年の設定</label>
+ <select id="gradeSelect" class="form-input">
+ <option value="all">小4〜小6 すべて（おすすめ）</option>
+ <option value="4">小学4年生中心</option>
+ <option value="5">小学5年生中心</option>
+ <option value="6">小学6年生中心</option>
+ </select>
+ </div>
+
+ <div class="form-group">
+ <label for="modeSelect" class="form-label">出題形式の設定</label>
+ <select id="modeSelect" class="form-input">
+ <option value="mixed">バランスよく出題（入試語句＋漢字）</option>
+ <option value="auto_only">自動採点4択のみ（入試語句・漢字読み・部首画数）</option>
+ <option value="vocab">入試語句のみ（同音異義語・熟語構成・接続詞・故事成語）</option>
+ <option value="reading">漢字の読み4択のみ</option>
+ <option value="radical_stroke">漢字の部首・画数のみ</option>
+ <option value="handwriting">漢字の手書き確認のみ</option>
+ </select>
+ </div>
+
+ <div class="modal-actions">
+ <button id="saveSettingsBtn" type="button" class="save-btn">設定を保存する</button>
+ <button id="resetProgressBtn" type="button" class="sec-btn">進捗リセット</button>
+ </div>
+
+ <div class="guide-box">
+ <p>📱 iPadでの自動ロック連携の作り方（完全オフライン対応）</p>
+ <ol>
+ <li><strong>集中モードを作成：</strong>「設定」＞「集中モード」で「漢字ロック」などのカスタム集中モードを作成してオンにします。</li>
+ <li><strong>解除用ショートカットを作成：</strong>「ショートカット」アプリで「<strong id="guideShortcutName">漢字クリア解除</strong>」を作り、「集中モードをオフにする」と「対象アプリを開く」を追加します。</li>
+ <li><strong>ローカルで開く：</strong>iPad内の「ファイル」アプリにこのHTMLを保存し、ローカルHTMLビューアやショートカット経由で開きます。</li>
+ <li><strong>開いたとき・閉じたときのオートメーション：</strong>アプリが開かれたら「集中モードがオンならテスト画面を開く」、アプリが閉じられたら「集中モードをオンに戻す」を設定します。</li>
+ </ol>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ // Verified MEXT 4th-6th Grade Kanji & Vocabulary Banks
+ const KANJI_BANK = [{"grade": 4, "kanji": "愛", "strokes": 13, "reading": "あい", "context": "動物を【愛】する", "distractors": ["しん", "ゆう", "おも"], "radical": "こころ（心）", "radicalDistractors": ["つめ（爫）", "うかんむり（宀）", "のぶん（攵）"]}, {"grade": 4, "kanji": "案", "strokes": 10, "reading": "あん", "context": "新しい【案】を出す", "distractors": ["さく", "い", "けい"], "radical": "き（木）", "radicalDistractors": ["うかんむり（宀）", "おんな（女）", "くさかんむり（艹）"]}, {"grade": 4, "kanji": "囲", "strokes": 7, "reading": "かこ", "context": "机を【囲】む", "distractors": ["すす", "つみ", "まも"], "radical": "くにがまえ（囗）", "radicalDistractors": ["もんがまえ（門）", "うかんむり（宀）", "い（井）"]}, {"grade": 4, "kanji": "栄", "strokes": 9, "reading": "さか", "context": "町が【栄】える", "distractors": ["えい", "そだ", "ひろ"], "radical": "き（木）", "radicalDistractors": ["わかんむり（冖）", "つかんむり（⺍）", "くさかんむり（艹）"]}, {"grade": 4, "kanji": "塩", "strokes": 13, "reading": "しお", "context": "料理に【塩】を入れる", "distractors": ["さとう", "みず", "えん"], "radical": "つちへん（土）", "radicalDistractors": ["さら（皿）", "いしへん（石）", "こめへん（米）"]}, {"grade": 4, "kanji": "加", "strokes": 5, "reading": "くわ", "context": "力を【加】える", "distractors": ["か", "ふ", "あわ"], "radical": "ちから（力）", "radicalDistractors": ["くち（口）", "にんべん（亻）", "かたな（刀）"]}, {"grade": 4, "kanji": "果", "strokes": 8, "reading": "くだ", "context": "おいしい【果】物", "distractors": ["か", "は", "み"], "radical": "き（木）", "radicalDistractors": ["た（田）", "ひ（日）", "くさかんむり（艹）"]}, {"grade": 4, "kanji": "課", "strokes": 15, "reading": "か", "context": "毎日テストが【課】される", "distractors": ["きょう", "だい", "がく"], "radical": "ごんべん（言）", "radicalDistractors": ["きへん（木）", "にんべん（亻）", "てへん（扌）"]}, {"grade": 4, "kanji": "改", "strokes": 7, "reading": "あらた", "context": "計画を【改】める", "distractors": ["かい", "かえ", "なお"], "radical": "ぼくづくり（攵）", "radicalDistractors": ["おのれ（己）", "てへん（扌）", "ごんべん（言）"]}, {"grade": 4, "kanji": "街", "strokes": 12, "reading": "まち", "context": "にぎやかな【街】を歩く", "distractors": ["がい", "みち", "むら"], "radical": "ぎょうがまえ（行）", "radicalDistractors": ["つちへん（土）", "ぎょうにんべん（彳）", "しんにょう（辶）"]}, {"grade": 4, "kanji": "覚", "strokes": 12, "reading": "おぼ", "context": "漢字を【覚】える", "distractors": ["かく", "わす", "おも"], "radical": "みる（見）", "radicalDistractors": ["わかんむり（冖）", "め（目）", "こころ（心）"]}, {"grade": 4, "kanji": "完", "strokes": 7, "reading": "かん", "context": "作品が【完】成する", "distractors": ["ぜん", "まん", "お"], "radical": "うかんむり（宀）", "radicalDistractors": ["あなかんむり（穴）", "わかんむり（冖）", "ひとあし（儿）"]}, {"grade": 4, "kanji": "関", "strokes": 14, "reading": "かか", "context": "多くの人が【関】わる", "distractors": ["かん", "せき", "むす"], "radical": "もんがまえ（門）", "radicalDistractors": ["くにがまえ（囗）", "おおがい（頁）", "まだれ（广）"]}, {"grade": 4, "kanji": "観", "strokes": 18, "reading": "かん", "context": "星を【観】察する", "distractors": ["み", "けん", "がん"], "radical": "みる（見）", "radicalDistractors": ["くさかんむり（艹）", "ふるとり（隹）", "め（目）"]}, {"grade": 4, "kanji": "願", "strokes": 19, "reading": "ねが", "context": "合格を【願】う", "distractors": ["がん", "いの", "たの"], "radical": "おおがい（頁）", "radicalDistractors": ["がんだれ（厂）", "こころ（心）", "ごんべん（言）"]}, {"grade": 4, "kanji": "希", "strokes": 7, "reading": "き", "context": "明るい【希】望をもつ", "distractors": ["ねが", "のぞ", "け"], "radical": "はば（巾）", "radicalDistractors": ["のぶん（攵）", "おおがい（頁）", "いと（糸）"]}, {"grade": 4, "kanji": "季", "strokes": 8, "reading": "き", "context": "日本の四【季】", "distractors": ["とし", "し", "とき"], "radical": "こ（子）", "radicalDistractors": ["のぎへん（禾）", "き（木）", "ひ（日）"]}, {"grade": 4, "kanji": "喜", "strokes": 12, "reading": "よろこ", "context": "優勝を【喜】ぶ", "distractors": ["き", "たの", "わら"], "radical": "くち（口）", "radicalDistractors": ["さむらい（士）", "こころ（心）", "ごんべん（言）"]}, {"grade": 4, "kanji": "旗", "strokes": 14, "reading": "はた", "context": "運動会の【旗】をふる", "distractors": ["き", "まく", "しるし"], "radical": "ほうへん（方）", "radicalDistractors": ["はち（八）", "てへん（扌）", "きへん（木）"]}, {"grade": 4, "kanji": "機", "strokes": 16, "reading": "き", "context": "飛行【機】に乗る", "distractors": ["はた", "ぎ", "しくみ"], "radical": "きへん（木）", "radicalDistractors": ["いとへん（糸）", "ほこづくり（戈）", "てへん（扌）"]}, {"grade": 4, "kanji": "議", "strokes": 20, "reading": "ぎ", "context": "クラスで会【議】をする", "distractors": ["き", "ろん", "はなし"], "radical": "ごんべん（言）", "radicalDistractors": ["ひつじ（羊）", "ほこづくり（戈）", "てへん（扌）"]}, {"grade": 4, "kanji": "求", "strokes": 7, "reading": "もと", "context": "答えを【求】める", "distractors": ["きゅう", "さが", "う"], "radical": "みず（水）", "radicalDistractors": ["て（手）", "き（木）", "さんずい（氵）"]}, {"grade": 4, "kanji": "救", "strokes": 11, "reading": "すく", "context": "困っている人を【救】う", "distractors": ["きゅう", "たす", "まも"], "radical": "ぼくづくり（攵）", "radicalDistractors": ["みず（水）", "てへん（扌）", "にんべん（亻）"]}, {"grade": 4, "kanji": "給", "strokes": 12, "reading": "きゅう", "context": "楽しい【給】食の時間", "distractors": ["た", "くば", "きょう"], "radical": "いとへん（糸）", "radicalDistractors": ["しょくへん（飠）", "ごんべん（言）", "てへん（扌）"]}, {"grade": 4, "kanji": "鏡", "strokes": 19, "reading": "かがみ", "context": "朝の【鏡】を見る", "distractors": ["きょう", "めがね", "うつ"], "radical": "かねへん（金）", "radicalDistractors": ["たつ（立）", "ひ（日）", "いしへん（石）"]}, {"grade": 4, "kanji": "競", "strokes": 20, "reading": "きそ", "context": "タイムを【競】う", "distractors": ["きょう", "くら", "たたか"], "radical": "たつ（立）", "radicalDistractors": ["おと（音）", "ごんべん（言）", "ちから（力）"]}, {"grade": 4, "kanji": "結", "strokes": 12, "reading": "むす", "context": "ひもを【結】ぶ", "distractors": ["けつ", "つな", "と"], "radical": "いとへん（糸）", "radicalDistractors": ["くち（口）", "つちへん（土）", "てへん（扌）"]}, {"grade": 4, "kanji": "建", "strokes": 9, "reading": "た", "context": "新しい家を【建】てる", "distractors": ["けん", "つく", "なお"], "radical": "えんにょう（廴）", "radicalDistractors": ["しんにょう（辶）", "ふでづくり（聿）", "まだれ（广）"]}, {"grade": 4, "kanji": "健", "strokes": 11, "reading": "すこ", "context": "【健】やかに育つ", "distractors": ["けん", "つよ", "げん"], "radical": "にんべん（亻）", "radicalDistractors": ["えんにょう（廴）", "ぎょうにんべん（彳）", "てへん（扌）"]}, {"grade": 4, "kanji": "験", "strokes": 18, "reading": "けん", "context": "理科の実【験】をする", "distractors": ["げん", "ため", "し"], "radical": "うまへん（馬）", "radicalDistractors": ["ごんべん（言）", "ひとやね（𠆢）", "てへん（扌）"]}, {"grade": 4, "kanji": "好", "strokes": 6, "reading": "す", "context": "読書が【好】きだ", "distractors": ["こう", "よ", "たの"], "radical": "おんなへん（女）", "radicalDistractors": ["こ（子）", "にんべん（亻）", "こころ（心）"]}, {"grade": 4, "kanji": "航", "strokes": 10, "reading": "こう", "context": "長い【航】海の旅", "distractors": ["ふね", "うみ", "か"], "radical": "ふねへん（舟）", "radicalDistractors": ["さんずい（氵）", "きへん（木）", "くるまへん（車）"]}, {"grade": 4, "kanji": "告", "strokes": 7, "reading": "つ", "context": "結果を【告】げる", "distractors": ["こく", "はな", "し"], "radical": "くち（口）", "radicalDistractors": ["うし（牛）", "ごんべん（言）", "て（手）"]}, {"grade": 4, "kanji": "察", "strokes": 14, "reading": "さつ", "context": "気持ちを【察】する", "distractors": ["かん", "み", "し"], "radical": "うかんむり（宀）", "radicalDistractors": ["しめす（示）", "あなかんむり（穴）", "こころ（心）"]}, {"grade": 4, "kanji": "参", "strokes": 8, "reading": "さん", "context": "大会に【参】加する", "distractors": ["まい", "しん", "で"], "radical": "む（厶）", "radicalDistractors": ["さんづくり（彡）", "ひと（人）", "だい（大）"]}, {"grade": 4, "kanji": "残", "strokes": 10, "reading": "のこ", "context": "ごはんが【残】る", "distractors": ["ざん", "あま", "す"], "radical": "がつへん（歹）", "radicalDistractors": ["ほこづくり（戈）", "りっとう（刂）", "にんべん（亻）"]}, {"grade": 4, "kanji": "試", "strokes": 13, "reading": "ため", "context": "新しい方法を【試】す", "distractors": ["し", "こころ", "つと"], "radical": "ごんべん（言）", "radicalDistractors": ["ほこづくり（戈）", "てへん（扌）", "にんべん（亻）"]}, {"grade": 4, "kanji": "静", "strokes": 14, "reading": "しず", "context": "【静】かな図書館", "distractors": ["せい", "おだ", "すず"], "radical": "あお（青）", "radicalDistractors": ["あらそう（争）", "つめ（爫）", "おと（音）"]}, {"grade": 4, "kanji": "積", "strokes": 16, "reading": "つ", "context": "箱を【積】み上げる", "distractors": ["せき", "かさ", "あつ"], "radical": "のぎへん（禾）", "radicalDistractors": ["きへん（木）", "かい（貝）", "てへん（扌）"]}, {"grade": 4, "kanji": "達", "strokes": 12, "reading": "たつ", "context": "目標を【達】成する", "distractors": ["たち", "すす", "とど"], "radical": "しんにょう（辶）", "radicalDistractors": ["えんにょう（廴）", "つちへん（土）", "ひつじ（羊）"]}, {"grade": 5, "kanji": "圧", "strokes": 5, "reading": "あつ", "context": "気【圧】が下がる", "distractors": ["お", "ちから", "あ"], "radical": "つち（土）", "radicalDistractors": ["がんだれ（厂）", "まだれ（广）", "いし（石）"]}, {"grade": 5, "kanji": "因", "strokes": 6, "reading": "いん", "context": "失敗の原【因】を調べる", "distractors": ["よ", "もと", "えん"], "radical": "くにがまえ（囗）", "radicalDistractors": ["だい（大）", "もんがまえ（門）", "うかんむり（宀）"]}, {"grade": 5, "kanji": "永", "strokes": 5, "reading": "なが", "context": "【永】い年月がかかる", "distractors": ["えい", "とお", "ふか"], "radical": "みず（水）", "radicalDistractors": ["さんずい（氵）", "こおり（氷）", "なべぶた（亠）"]}, {"grade": 5, "kanji": "益", "strokes": 10, "reading": "えき", "context": "みんなの利【益】になる", "distractors": ["やく", "とく", "ま"], "radical": "さら（皿）", "radicalDistractors": ["はち（八）", "くさかんむり（艹）", "た（田）"]}, {"grade": 5, "kanji": "演", "strokes": 14, "reading": "えん", "context": "ピアノを【演】奏する", "distractors": ["うた", "ひ", "だ"], "radical": "さんずい（氵）", "radicalDistractors": ["うかんむり（宀）", "はち（八）", "ごんべん（言）"]}, {"grade": 5, "kanji": "応", "strokes": 7, "reading": "こた", "context": "呼びかけに【応】える", "distractors": ["おう", "う", "むか"], "radical": "こころ（心）", "radicalDistractors": ["まだれ（广）", "がんだれ（厂）", "ごんべん（言）"]}, {"grade": 5, "kanji": "往", "strokes": 8, "reading": "おう", "context": "駅まで【往】復する", "distractors": ["い", "かよ", "とお"], "radical": "ぎょうにんべん（彳）", "radicalDistractors": ["にんべん（亻）", "しんにょう（辶）", "おう（王）"]}, {"grade": 5, "kanji": "仮", "strokes": 6, "reading": "かり", "context": "【仮】の予定を立てる", "distractors": ["か", "ほん", "うそ"], "radical": "にんべん（亻）", "radicalDistractors": ["ぎょうにんべん（彳）", "また（又）", "てへん（扌）"]}, {"grade": 5, "kanji": "価", "strokes": 8, "reading": "あたい", "context": "努力には【価】値がある", "distractors": ["か", "ね", "くら"], "radical": "にんべん（亻）", "radicalDistractors": ["にし（西）", "かい（貝）", "かねへん（金）"]}, {"grade": 5, "kanji": "過", "strokes": 12, "reading": "す", "context": "楽しい時間が【過】ぎる", "distractors": ["か", "とお", "まちが"], "radical": "しんにょう（辶）", "radicalDistractors": ["えんにょう（廴）", "くにがまえ（囗）", "うかんむり（宀）"]}, {"grade": 5, "kanji": "快", "strokes": 7, "reading": "こころよ", "context": "【快】く引き受ける", "distractors": ["かい", "はや", "たの"], "radical": "りっしんべん（忄）", "radicalDistractors": ["こころ（心）", "てへん（扌）", "さんずい（氵）"]}, {"grade": 5, "kanji": "解", "strokes": 13, "reading": "と", "context": "むずかしい問題を【解】く", "distractors": ["かい", "わ", "ほど"], "radical": "つのへん（角）", "radicalDistractors": ["かたな（刀）", "うし（牛）", "ごんべん（言）"]}, {"grade": 5, "kanji": "確", "strokes": 15, "reading": "たし", "context": "予定を【確】かめる", "distractors": ["かく", "き", "まも"], "radical": "いしへん（石）", "radicalDistractors": ["ふるとり（隹）", "つちへん（土）", "ごんべん（言）"]}, {"grade": 5, "kanji": "幹", "strokes": 13, "reading": "みき", "context": "太い木の【幹】", "distractors": ["かん", "えだ", "ね"], "radical": "ほす（干）", "radicalDistractors": ["きへん（木）", "じゅう（十）", "ひと（人）"]}, {"grade": 5, "kanji": "慣", "strokes": 14, "reading": "な", "context": "新しい学校に【慣】れる", "distractors": ["かん", "つづ", "なら"], "radical": "りっしんべん（忄）", "radicalDistractors": ["かい（貝）", "こころ（心）", "てへん（扌）"]}, {"grade": 5, "kanji": "基", "strokes": 11, "reading": "もと", "context": "データに【基】づいて考える", "distractors": ["き", "はじめ", "そこ"], "radical": "つち（土）", "radicalDistractors": ["くさかんむり（艹）", "き（木）", "いし（石）"]}, {"grade": 5, "kanji": "寄", "strokes": 11, "reading": "よ", "context": "帰り道に本屋へ【寄】る", "distractors": ["き", "おく", "あつ"], "radical": "うかんむり（宀）", "radicalDistractors": ["だい（大）", "あなかんむり（穴）", "にんべん（亻）"]}, {"grade": 5, "kanji": "規", "strokes": 11, "reading": "き", "context": "学校の【規】則を守る", "distractors": ["のり", "ぎ", "み"], "radical": "みる（見）", "radicalDistractors": ["おっと（夫）", "め（目）", "ごんべん（言）"]}, {"grade": 5, "kanji": "技", "strokes": 7, "reading": "わざ", "context": "見事な【技】を決める", "distractors": ["ぎ", "うで", "ちから"], "radical": "てへん（扌）", "radicalDistractors": ["ささえる（支）", "きへん（木）", "にんべん（亻）"]}, {"grade": 5, "kanji": "義", "strokes": 13, "reading": "ぎ", "context": "正【義】の味方", "distractors": ["き", "ただ", "いみ"], "radical": "ひつじ（羊）", "radicalDistractors": ["ほこづくり（戈）", "おう（王）", "こころ（心）"]}, {"grade": 5, "kanji": "逆", "strokes": 9, "reading": "さか", "context": "順番が【逆】になる", "distractors": ["ぎゃく", "むか", "うら"], "radical": "しんにょう（辶）", "radicalDistractors": ["えんにょう（廴）", "やま（山）", "てへん（扌）"]}, {"grade": 5, "kanji": "境", "strokes": 14, "reading": "さかい", "context": "県と県の【境】をこえる", "distractors": ["きょう", "はし", "なか"], "radical": "つちへん（土）", "radicalDistractors": ["おと（音）", "いしへん（石）", "やま（山）"]}, {"grade": 5, "kanji": "均", "strokes": 7, "reading": "きん", "context": "テストの平【均】点", "distractors": ["なら", "ひと", "へい"], "radical": "つちへん（土）", "radicalDistractors": ["いしへん（石）", "てへん（扌）", "かねへん（金）"]}, {"grade": 5, "kanji": "禁", "strokes": 13, "reading": "きん", "context": "廊下は走るのが【禁】止だ", "distractors": ["と", "いまし", "だめ"], "radical": "しめす（示）", "radicalDistractors": ["き（木）", "はやし（林）", "こころ（心）"]}, {"grade": 5, "kanji": "群", "strokes": 13, "reading": "む", "context": "鳥が【群】れをなして飛ぶ", "distractors": ["ぐん", "あつ", "なら"], "radical": "ひつじ（羊）", "radicalDistractors": ["くち（口）", "おおざと（阝）", "にんべん（亻）"]}, {"grade": 5, "kanji": "経", "strokes": 11, "reading": "へ", "context": "長い時間を【経】る", "distractors": ["けい", "た", "すご"], "radical": "いとへん（糸）", "radicalDistractors": ["つち（土）", "ごんべん（言）", "てへん（扌）"]}, {"grade": 5, "kanji": "潔", "strokes": 15, "reading": "いさぎよ", "context": "負けを認める【潔】い態度", "distractors": ["けつ", "きよ", "きれい"], "radical": "さんずい（氵）", "radicalDistractors": ["いと（糸）", "かたな（刀）", "こころ（心）"]}, {"grade": 5, "kanji": "険", "strokes": 11, "reading": "けわ", "context": "【険】しい山道", "distractors": ["けん", "あぶ", "たか"], "radical": "こざとへん（阝）", "radicalDistractors": ["おおざと（阝）", "やま（山）", "ひとやね（𠆢）"]}, {"grade": 5, "kanji": "検", "strokes": 12, "reading": "けん", "context": "辞書で言葉を【検】索する", "distractors": ["しら", "み", "げん"], "radical": "きへん（木）", "radicalDistractors": ["てへん（扌）", "ごんべん（言）", "ひとやね（𠆢）"]}, {"grade": 5, "kanji": "現", "strokes": 11, "reading": "あらわ", "context": "雲の間から太陽が【現】れる", "distractors": ["げん", "み", "いま"], "radical": "たまへん（王）", "radicalDistractors": ["みる（見）", "きへん（木）", "いしへん（石）"]}, {"grade": 5, "kanji": "減", "strokes": 12, "reading": "へ", "context": "プラスチックのごみが【減】る", "distractors": ["げん", "すく", "ふ"], "radical": "さんずい（氵）", "radicalDistractors": ["ほこづくり（戈）", "にすい（冫）", "くち（口）"]}, {"grade": 5, "kanji": "護", "strokes": 20, "reading": "ご", "context": "自然を保【護】する", "distractors": ["まも", "たす", "こう"], "radical": "ごんべん（言）", "radicalDistractors": ["くさかんむり（艹）", "ふるとり（隹）", "てへん（扌）"]}, {"grade": 5, "kanji": "構", "strokes": 14, "reading": "かま", "context": "相手に向かって【構】える", "distractors": ["こう", "つく", "く"], "radical": "きへん（木）", "radicalDistractors": ["てへん（扌）", "くさかんむり（艹）", "ごんべん（言）"]}, {"grade": 5, "kanji": "興", "strokes": 16, "reading": "きょう", "context": "宇宙に【興】味をもつ", "distractors": ["おこ", "たの", "こう"], "radical": "うす（臼）", "radicalDistractors": ["はち（八）", "どう（同）", "こころ（心）"]}, {"grade": 5, "kanji": "混", "strokes": 11, "reading": "ま", "context": "絵の具を【混】ぜる", "distractors": ["こん", "あわ", "にご"], "radical": "さんずい（氵）", "radicalDistractors": ["ひ（日）", "てへん（扌）", "こめへん（米）"]}, {"grade": 5, "kanji": "災", "strokes": 7, "reading": "わざわ", "context": "【災】いにそなえる", "distractors": ["さい", "ひ", "なみ"], "radical": "ひ（火）", "radicalDistractors": ["かわ（川）", "うかんむり（宀）", "あめかんむり（雨）"]}, {"grade": 5, "kanji": "採", "strokes": 11, "reading": "と", "context": "森で木の実を【採】る", "distractors": ["さい", "えら", "ひろ"], "radical": "てへん（扌）", "radicalDistractors": ["きへん（木）", "つめ（爫）", "くさかんむり（艹）"]}, {"grade": 5, "kanji": "雑", "strokes": 14, "reading": "ざつ", "context": "【雑】草をぬく", "distractors": ["ぞう", "ま", "こま"], "radical": "ふるとり（隹）", "radicalDistractors": ["き（木）", "くさかんむり（艹）", "きゅう（九）"]}, {"grade": 5, "kanji": "賛", "strokes": 15, "reading": "さん", "context": "友だちの意見に【賛】成する", "distractors": ["たす", "ほ", "はん"], "radical": "かい（貝）", "radicalDistractors": ["おっと（夫）", "ごんべん（言）", "て（手）"]}, {"grade": 5, "kanji": "質", "strokes": 15, "reading": "しつ", "context": "先生に【質】問する", "distractors": ["ち", "き", "たず"], "radical": "かい（貝）", "radicalDistractors": ["おの（斤）", "ごんべん（言）", "め（目）"]}, {"grade": 6, "kanji": "異", "strokes": 11, "reading": "こと", "context": "意見が【異】なる", "distractors": ["おな", "あつ", "かわ"], "radical": "た（田）", "radicalDistractors": ["こころ（心）", "くさかんむり（艹）", "ひとやね（𠆢）"]}, {"grade": 6, "kanji": "宇", "strokes": 6, "reading": "う", "context": "【宇】宙ステーション", "distractors": ["そら", "く", "ちゅう"], "radical": "うかんむり（宀）", "radicalDistractors": ["あなかんむり（穴）", "くさかんむり（艹）", "たけかんむり（竹）"]}, {"grade": 6, "kanji": "映", "strokes": 9, "reading": "えい", "context": "【映】画をみる", "distractors": ["うつ", "かげ", "え"], "radical": "ひへん（日）", "radicalDistractors": ["つきへん（月）", "めへん（目）", "きへん（木）"]}, {"grade": 6, "kanji": "延", "strokes": 8, "reading": "の", "context": "出発を【延】ばす", "distractors": ["すす", "と", "かえ"], "radical": "えんにょう（廴）", "radicalDistractors": ["しんにょう（辶）", "ぎょうにんべん（彳）", "にょう（彐）"]}, {"grade": 6, "kanji": "沿", "strokes": 8, "reading": "そ", "context": "川に【沿】って歩く", "distractors": ["わた", "なが", "お"], "radical": "さんずい（氵）", "radicalDistractors": ["にすい（冫）", "こざとへん（阝）", "てへん（扌）"]}, {"grade": 6, "kanji": "恩", "strokes": 10, "reading": "おん", "context": "先生の【恩】にこたえる", "distractors": ["めぐ", "あい", "こころ"], "radical": "こころ（心）", "radicalDistractors": ["りっしんべん（忄）", "くにがまえ（囗）", "た（田）"]}, {"grade": 6, "kanji": "拡", "strokes": 8, "reading": "かく", "context": "地図を【拡】大する", "distractors": ["ひろ", "こう", "か"], "radical": "てへん（扌）", "radicalDistractors": ["きへん（木）", "ごんべん（言）", "まだれ（广）"]}, {"grade": 6, "kanji": "革", "strokes": 9, "reading": "かわ", "context": "本【革】のランドセル", "distractors": ["かく", "ぬの", "け"], "radical": "かわへん（革）", "radicalDistractors": ["いとへん（糸）", "かねへん（金）", "くさかんむり（艹）"]}, {"grade": 6, "kanji": "閣", "strokes": 14, "reading": "かく", "context": "金【閣】寺を訪れる", "distractors": ["もん", "でん", "ごう"], "radical": "もんがまえ（門）", "radicalDistractors": ["くにがまえ（囗）", "まだれ（广）", "うかんむり（宀）"]}, {"grade": 6, "kanji": "割", "strokes": 12, "reading": "わ", "context": "スイカを【割】る", "distractors": ["き", "さ", "かつ"], "radical": "りっとう（刂）", "radicalDistractors": ["うかんむり（宀）", "ちから（力）", "つちへん（土）"]}, {"grade": 6, "kanji": "株", "strokes": 10, "reading": "かぶ", "context": "切り【株】にすわる", "distractors": ["みき", "ね", "えだ"], "radical": "きへん（木）", "radicalDistractors": ["てへん（扌）", "のぎへん（禾）", "ごんべん（言）"]}, {"grade": 6, "kanji": "簡", "strokes": 18, "reading": "かん", "context": "【簡】単な問題", "distractors": ["むずか", "ふか", "たけ"], "radical": "たけかんむり（竹）", "radicalDistractors": ["くさかんむり（艹）", "あめかんむり（雨）", "うかんむり（宀）"]}, {"grade": 6, "kanji": "机", "strokes": 6, "reading": "つくえ", "context": "【机】の上をかたづける", "distractors": ["いす", "き", "たな"], "radical": "きへん（木）", "radicalDistractors": ["てへん（扌）", "にんべん（亻）", "つちへん（土）"]}, {"grade": 6, "kanji": "揮", "strokes": 12, "reading": "き", "context": "合奏の指【揮】をする", "distractors": ["ふ", "し", "ぎ"], "radical": "てへん（扌）", "radicalDistractors": ["くるまへん（車）", "きへん（木）", "ごんべん（言）"]}, {"grade": 6, "kanji": "貴", "strokes": 12, "reading": "とうと", "context": "命を【貴】ぶ", "distractors": ["よろこ", "たか", "かな"], "radical": "かい（貝）", "radicalDistractors": ["ひと（人）", "め（目）", "くち（口）"]}, {"grade": 6, "kanji": "吸", "strokes": 6, "reading": "す", "context": "深い息を【吸】う", "distractors": ["は", "の", "ふ"], "radical": "くちへん（口）", "radicalDistractors": ["てへん（扌）", "さんずい（氵）", "にんべん（亻）"]}, {"grade": 6, "kanji": "供", "strokes": 8, "reading": "そな", "context": "花をお【供】えする", "distractors": ["とも", "きょう", "わた"], "radical": "にんべん（亻）", "radicalDistractors": ["ぎょうにんべん（彳）", "てへん（扌）", "きへん（木）"]}, {"grade": 6, "kanji": "胸", "strokes": 10, "reading": "むね", "context": "【胸】をはる", "distractors": ["せなか", "はら", "かた"], "radical": "にくづき（月）", "radicalDistractors": ["ひへん（日）", "さんずい（氵）", "りっしんべん（忄）"]}, {"grade": 6, "kanji": "勤", "strokes": 12, "reading": "つと", "context": "会社に【勤】める", "distractors": ["はたら", "やす", "いそ"], "radical": "ちから（力）", "radicalDistractors": ["くさかんむり（艹）", "つちへん（土）", "りっとう（刂）"]}, {"grade": 6, "kanji": "筋", "strokes": 12, "reading": "すじ", "context": "話の【筋】がとおる", "distractors": ["ほね", "きん", "かた"], "radical": "たけかんむり（竹）", "radicalDistractors": ["くさかんむり（艹）", "にくづき（月）", "ちから（力）"]}, {"grade": 6, "kanji": "警", "strokes": 19, "reading": "けい", "context": "【警】察に届ける", "distractors": ["きょう", "かい", "け"], "radical": "ごんべん（言）", "radicalDistractors": ["くさかんむり（艹）", "ぼくづくり（攵）", "こころ（心）"]}, {"grade": 6, "kanji": "激", "strokes": 16, "reading": "はげ", "context": "【激】しい雨がふる", "distractors": ["やさ", "つよ", "きび"], "radical": "さんずい（氵）", "radicalDistractors": ["しろ（白）", "ぼくづくり（攵）", "ごんべん（言）"]}, {"grade": 6, "kanji": "穴", "strokes": 5, "reading": "あな", "context": "地面に【穴】をほる", "distractors": ["みぞ", "たに", "けつ"], "radical": "あなかんむり（穴）", "radicalDistractors": ["うかんむり（宀）", "ひとやね（𠆢）", "くさかんむり（艹）"]}, {"grade": 6, "kanji": "絹", "strokes": 13, "reading": "きぬ", "context": "【絹】のハンカチ", "distractors": ["わた", "いと", "ぬの"], "radical": "いとへん（糸）", "radicalDistractors": ["ころもへん（衤）", "にくづき（月）", "ごんべん（言）"]}, {"grade": 6, "kanji": "権", "strokes": 15, "reading": "けん", "context": "発言の【権】利", "distractors": ["ごん", "かん", "きん"], "radical": "きへん（木）", "radicalDistractors": ["てへん（扌）", "ごんべん（言）", "ふるとり（隹）"]}, {"grade": 6, "kanji": "憲", "strokes": 16, "reading": "けん", "context": "日本国【憲】法", "distractors": ["かん", "きん", "こん"], "radical": "こころ（心）", "radicalDistractors": ["うかんむり（宀）", "め（目）", "あなかんむり（穴）"]}, {"grade": 6, "kanji": "源", "strokes": 13, "reading": "みなもと", "context": "川の【源】をたどる", "distractors": ["ながれ", "げん", "みずうみ"], "radical": "さんずい（氵）", "radicalDistractors": ["がんだれ（厂）", "まだれ（广）", "こざとへん（阝）"]}, {"grade": 6, "kanji": "誤", "strokes": 14, "reading": "あやま", "context": "計算を【誤】る", "distractors": ["ただし", "まよ", "おそ"], "radical": "ごんべん（言）", "radicalDistractors": ["にんべん（亻）", "てへん（扌）", "くちへん（口）"]}, {"grade": 6, "kanji": "鋼", "strokes": 16, "reading": "はがね", "context": "【鋼】のようにかたい", "distractors": ["てつ", "かね", "どう"], "radical": "かねへん（金）", "radicalDistractors": ["いしへん（石）", "きへん（木）", "やま（山）"]}, {"grade": 6, "kanji": "砂", "strokes": 9, "reading": "すな", "context": "【砂】浜で遊ぶ", "distractors": ["いし", "つち", "さ"], "radical": "いしへん（石）", "radicalDistractors": ["つちへん（土）", "さんずい（氵）", "かねへん（金）"]}, {"grade": 6, "kanji": "座", "strokes": 10, "reading": "すわ", "context": "いすに【座】る", "distractors": ["た", "やす", "ざ"], "radical": "まだれ（广）", "radicalDistractors": ["がんだれ（厂）", "やまいだれ（疒）", "うかんむり（宀）"]}, {"grade": 6, "kanji": "視", "strokes": 11, "reading": "し", "context": "【視】力検査をする", "distractors": ["み", "き", "め"], "radical": "しめすへん（礻）", "radicalDistractors": ["ころもへん（衤）", "みる（見）", "ごんべん（言）"]}, {"grade": 6, "kanji": "誌", "strokes": 14, "reading": "し", "context": "科学雑【誌】を読む", "distractors": ["じ", "き", "ぶん"], "radical": "ごんべん（言）", "radicalDistractors": ["こころ（心）", "いとへん（糸）", "てへん（扌）"]}, {"grade": 6, "kanji": "磁", "strokes": 14, "reading": "じ", "context": "【磁】石にくっつく", "distractors": ["し", "いし", "てつ"], "radical": "いしへん（石）", "radicalDistractors": ["かねへん（金）", "つちへん（土）", "いとへん（糸）"]}, {"grade": 6, "kanji": "樹", "strokes": 16, "reading": "じゅ", "context": "公園の【樹】木", "distractors": ["き", "もく", "しゅ"], "radical": "きへん（木）", "radicalDistractors": ["つちへん（土）", "すん（寸）", "てへん（扌）"]}, {"grade": 6, "kanji": "縦", "strokes": 16, "reading": "たて", "context": "【縦】と横に線をひく", "distractors": ["よこ", "ななめ", "じゅう"], "radical": "いとへん（糸）", "radicalDistractors": ["ぎょうにんべん（彳）", "にんべん（亻）", "てへん（扌）"]}, {"grade": 6, "kanji": "縮", "strokes": 17, "reading": "ちぢ", "context": "セーターが【縮】む", "distractors": ["の", "ひろ", "ま"], "radical": "いとへん（糸）", "radicalDistractors": ["うかんむり（宀）", "にんべん（亻）", "きへん（木）"]}, {"grade": 6, "kanji": "誠", "strokes": 13, "reading": "まこと", "context": "【誠】実なたいど", "distractors": ["せい", "しょう", "うそ"], "radical": "ごんべん（言）", "radicalDistractors": ["ほこづくり（戈）", "てへん（扌）", "にんべん（亻）"]}, {"grade": 6, "kanji": "窓", "strokes": 11, "reading": "まど", "context": "教室の【窓】をあける", "distractors": ["とびら", "かべ", "そう"], "radical": "あなかんむり（穴）", "radicalDistractors": ["うかんむり（宀）", "こころ（心）", "くさかんむり（艹）"]}, {"grade": 6, "kanji": "蔵", "strokes": 15, "reading": "くら", "context": "古い【蔵】を見学する", "distractors": ["ぞう", "いえ", "みせ"], "radical": "くさかんむり（艹）", "radicalDistractors": ["まだれ（广）", "たけかんむり（竹）", "ほこづくり（戈）"]}, {"grade": 6, "kanji": "退", "strokes": 9, "reading": "しりぞ", "context": "一歩【退】く", "distractors": ["すす", "に", "かえ"], "radical": "しんにょう（辶）", "radicalDistractors": ["えんにょう（廴）", "ぎょうにんべん（彳）", "うしとら（艮）"]}, {"grade": 6, "kanji": "誕", "strokes": 15, "reading": "たん", "context": "お【誕】生日おめでとう", "distractors": ["だん", "てん", "の"], "radical": "ごんべん（言）", "radicalDistractors": ["えんにょう（廴）", "しんにょう（辶）", "てへん（扌）"]}, {"grade": 6, "kanji": "暖", "strokes": 13, "reading": "あたた", "context": "【暖】かい春の風", "distractors": ["すず", "あつ", "さむ"], "radical": "ひへん（日）", "radicalDistractors": ["ひへん（火）", "さんずい（氵）", "てへん（扌）"]}, {"grade": 6, "kanji": "宙", "strokes": 8, "reading": "ちゅう", "context": "【宙】返りをきめる", "distractors": ["そら", "う", "じゅう"], "radical": "うかんむり（宀）", "radicalDistractors": ["あなかんむり（穴）", "た（田）", "くさかんむり（艹）"]}, {"grade": 6, "kanji": "著", "strokes": 11, "reading": "あらわ", "context": "本を【著】す", "distractors": ["か", "よ", "つた"], "radical": "くさかんむり（艹）", "radicalDistractors": ["たけかんむり（竹）", "おいかんむり（耂）", "ひへん（日）"]}, {"grade": 6, "kanji": "潮", "strokes": 15, "reading": "しお", "context": "【潮】の満ち引き", "distractors": ["なみ", "うみ", "みず"], "radical": "さんずい（氵）", "radicalDistractors": ["つき（月）", "ひへん（日）", "きへん（木）"]}, {"grade": 6, "kanji": "痛", "strokes": 12, "reading": "いた", "context": "ころんでひざが【痛】い", "distractors": ["つら", "かゆ", "つう"], "radical": "やまいだれ（疒）", "radicalDistractors": ["まだれ（广）", "がんだれ（厂）", "しんにょう（辶）"]}, {"grade": 6, "kanji": "糖", "strokes": 16, "reading": "とう", "context": "砂【糖】を少し入れる", "distractors": ["しお", "みつ", "どう"], "radical": "こめへん（米）", "radicalDistractors": ["いしへん（石）", "いとへん（糸）", "まだれ（广）"]}, {"grade": 6, "kanji": "脳", "strokes": 11, "reading": "のう", "context": "【脳】の働きを調べる", "distractors": ["あたま", "むね", "ぞう"], "radical": "にくづき（月）", "radicalDistractors": ["ひへん（日）", "りっしんべん（忄）", "あなかんむり（穴）"]}, {"grade": 6, "kanji": "閉", "strokes": 11, "reading": "し", "context": "ドアを【閉】める", "distractors": ["あ", "ひら", "へい"], "radical": "もんがまえ（門）", "radicalDistractors": ["くにがまえ（囗）", "てへん（扌）", "きへん（木）"]}, {"grade": 6, "kanji": "補", "strokes": 12, "reading": "おぎな", "context": "不足を【補】う", "distractors": ["たす", "なお", "まも"], "radical": "ころもへん（衤）", "radicalDistractors": ["しめすへん（礻）", "ごんべん（言）", "てへん（扌）"]}, {"grade": 6, "kanji": "宝", "strokes": 8, "reading": "たから", "context": "大切な【宝】物", "distractors": ["ほう", "たま", "かね"], "radical": "うかんむり（宀）", "radicalDistractors": ["あなかんむり（穴）", "たまへん（王）", "かい（貝）"]}, {"grade": 6, "kanji": "訪", "strokes": 11, "reading": "おとず", "context": "友だちの家を【訪】れる", "distractors": ["たず", "さが", "み"], "radical": "ごんべん（言）", "radicalDistractors": ["ほう（方）", "にんべん（亻）", "しんにょう（辶）"]}, {"grade": 6, "kanji": "忘", "strokes": 7, "reading": "わす", "context": "宿題を【忘】れる", "distractors": ["おぼ", "おも", "なく"], "radical": "こころ（心）", "radicalDistractors": ["なべぶた（亠）", "りっしんべん（忄）", "うかんむり（宀）"]}, {"grade": 6, "kanji": "訳", "strokes": 11, "reading": "わけ", "context": "理由や【訳】を話す", "distractors": ["やく", "こたえ", "いみ"], "radical": "ごんべん（言）", "radicalDistractors": ["しゃく（尺）", "てへん（扌）", "いとへん（糸）"]}, {"grade": 6, "kanji": "郵", "strokes": 11, "reading": "ゆう", "context": "【郵】便局へ行く", "distractors": ["ゆ", "よう", "きょく"], "radical": "おおざと（阝）", "radicalDistractors": ["こざとへん（阝）", "てへん（扌）", "つちへん（土）"]}, {"grade": 6, "kanji": "優", "strokes": 17, "reading": "やさ", "context": "【優】しい言葉づかい", "distractors": ["つよ", "うれ", "ゆう"], "radical": "にんべん（亻）", "radicalDistractors": ["こころ（心）", "ぎょうにんべん（彳）", "ごんべん（言）"]}, {"grade": 6, "kanji": "論", "strokes": 15, "reading": "ろん", "context": "グループで議【論】する", "distractors": ["りん", "れん", "こと"], "radical": "ごんべん（言）", "radicalDistractors": ["ひとやね（𠆢）", "いとへん（糸）", "きへん（木）"]}];
+ const VOCAB_BANK = [{"category": "四字熟語", "grade": 4, "prompt": "「ひとつの行動で、ふたつのよいこと（利益）を得ること」を表す四字熟語は？", "answer": "一石二鳥", "distractors": ["十人十色", "以心伝心", "一期一会"], "note": "いっせきにちょう：一つの石を投げて二羽の鳥を落とすことから。"}, {"category": "四字熟語", "grade": 4, "prompt": "「人それぞれ好みや考え方がちがうこと」を表す四字熟語は？", "answer": "十人十色", "distractors": ["一石二鳥", "異口同音", "四面楚歌"], "note": "じゅうにんといろ：10人いれば10通りの色があるように、みんなちがうこと。"}, {"category": "四字熟語", "grade": 4, "prompt": "「言葉に出さなくても気持ちが通じ合うこと」を表す四字熟語は？", "answer": "以心伝心", "distractors": ["一心不乱", "自問自答", "一問一答"], "note": "いしんでんしん：心から心へと伝えること。"}, {"category": "四字熟語", "grade": 4, "prompt": "「一生に一度の出会いを大切にすること」を表す四字熟語は？", "answer": "一期一会", "distractors": ["一日千秋", "一石二鳥", "一長一短"], "note": "いちごいちえ：茶道の心得から生まれた言葉。"}, {"category": "四字熟語", "grade": 5, "prompt": "「どうするべきか判断に迷い、見通しが立たない状態」を表す四字熟語は？", "answer": "五里霧中", "distractors": ["暗中模索", "右往左往", "半信半疑"], "note": "ごりむちゅう：五里も先まで深い霧が立ちこめている様子から。"}, {"category": "四字熟語", "grade": 5, "prompt": "「日ごと月ごとにどんどん進歩すること」を表す四字熟語は？", "answer": "日進月歩", "distractors": ["雨天順延", "起死回生", "前途洋々"], "note": "にっしんげっぽ：絶えず進歩し続けること。"}, {"category": "四字熟語", "grade": 5, "prompt": "「その場の状況に合わせて適切な判断や行動をとること」を表す四字熟語は？", "answer": "臨機応変", "distractors": ["油断大敵", "自画自賛", "試行錯誤"], "note": "りんきおうへん：変化に応じて最善を尽くすこと。"}, {"category": "四字熟語", "grade": 5, "prompt": "「自分のした行いの結果が、自分自身にもどってくること」を表す四字熟語は？", "answer": "自業自得", "distractors": ["自画自賛", "弱肉強食", "因果応報"], "note": "じごうじとく：悪い行いへの報いを自分で受ける際によく使われます。"}, {"category": "四字熟語", "grade": 5, "prompt": "「ひとつのことに集中して、ほかのことを考えない様子」を表す四字熟語は？", "answer": "一心不乱", "distractors": ["意気揚々", "半信半疑", "五里霧中"], "note": "いっしんふらん：心が乱れず、集中している様子。"}, {"category": "四字熟語", "grade": 5, "prompt": "「すぐれた点もあれば、劣っている点もあること」を表す四字熟語は？", "answer": "一長一短", "distractors": ["一喜一憂", "一石二鳥", "一朝一夕"], "note": "いっちょういったん：長所と短所の両方があること。"}, {"category": "四字熟語", "grade": 6, "prompt": "「短い時間では成しとげられないこと（非常に短い期間）」を表す四字熟語は？", "answer": "一朝一夕", "distractors": ["一期一会", "一日千秋", "一石二鳥"], "note": "いっちょういっせき：「一朝一夕にはできない」のように使います。"}, {"category": "四字熟語", "grade": 6, "prompt": "「自信に満ちて、得意げで元気な様子」を表す四字熟語は？", "answer": "意気揚々", "distractors": ["意気消沈", "優柔不断", "言語道断"], "note": "いきようよう：反対に元気をなくすことは「意気消沈」といいます。"}, {"category": "四字熟語", "grade": 6, "prompt": "「たくさんの人が同じことを口をそろえて言うこと」を表す四字熟語は？", "answer": "異口同音", "distractors": ["十人十色", "三寒四温", "支離滅裂"], "note": "いくどうおん：全員の意見が一致する様子。"}, {"category": "四字熟語", "grade": 6, "prompt": "「自分のしたことを自分でほめること」を表す四字熟語は？", "answer": "自画自賛", "distractors": ["自問自答", "自業自得", "大言壮語"], "note": "じがじさん：自分で描いた絵を自分でほめることから。"}, {"category": "四字熟語", "grade": 6, "prompt": "「よいことと悪いことが変わりやすく、予測できないこと」を表す四字熟語は？", "answer": "一喜一憂", "distractors": ["一長一短", "一挙両得", "一問一答"], "note": "いっきいちゆう：ちょっとしたことで喜んだり心配したりすること。"}, {"category": "四字熟語", "grade": 6, "prompt": "「少しの油断が大きな失敗につながること」を表す四字熟語は？", "answer": "油断大敵", "distractors": ["危機一髪", "起死回生", "百発百中"], "note": "ゆだんたいてき：気をゆるめないように戒める言葉。"}, {"category": "四字熟語", "grade": 6, "prompt": "「あわてふためいて、あちこち動き回ること」を表す四字熟語は？", "answer": "右往左往", "distractors": ["東奔西走", "五里霧中", "危機一髪"], "note": "うおうさおう：混乱して落ち着かない様子。"}, {"category": "四字熟語", "grade": 6, "prompt": "「何度も試して失敗をくり返しながら、よりよい方法を見つけること」を表す四字熟語は？", "answer": "試行錯誤", "distractors": ["有言実行", "優柔不断", "支離滅裂"], "note": "※注意：ここでは『試して失敗しながらやり方を見つけること』は試行錯誤。この問題は『試しながらよりよい方法を見つけること』と修正しよう"}, {"category": "ことわざ", "grade": 4, "prompt": "「どんなにじょうずな人でも、ときには失敗すること」を表すことわざは？", "answer": "猿も木から落ちる", "distractors": ["石の上にも三年", "犬も歩けば棒に当たる", "花より団子"], "note": "「弘法にも筆の誤り」「河童の川流れ」も同じ意味です。"}, {"category": "ことわざ", "grade": 4, "prompt": "「つらいことでも辛抱して続ければ、やがて成功すること」を表すことわざは？", "answer": "石の上にも三年", "distractors": ["急がば回れ", "二兎を追う者は一兎をも得ず", "早起きは三文の徳"], "note": "冷たい石でも3年座り続ければ温まることから。"}, {"category": "ことわざ", "grade": 4, "prompt": "「見た目や風流さより、実際に役に立つものを選ぶこと」を表すことわざは？", "answer": "花より団子", "distractors": ["灯台下暗し", "好きこそ物の上手なれ", "ちりも積もれば山となる"], "note": "桜の花を見るより、おいしい団子を食べる方がよいことから。"}, {"category": "ことわざ", "grade": 4, "prompt": "「小さなことでもコツコツ続ければ、大きな成果になること」を表すことわざは？", "answer": "ちりも積もれば山となる", "distractors": ["覆水盆に返らず", "渡りに船", "井の中の蛙大海を知らず"], "note": "毎日の少しの努力が大切だという意味です。"}, {"category": "ことわざ", "grade": 4, "prompt": "「早く達成しようとして近道をするより、確実な方法をとる方が早い」ということわざは？", "answer": "急がば回れ", "distractors": ["時は金なり", "笑う門には福来る", "鉄は熱いうちに打て"], "note": "近道の危険を避けて、安全な道を通る方が結果的に早いこと。"}, {"category": "ことわざ", "grade": 4, "prompt": "「少しでも早い時間に行動すると、よいことがある」を表すことわざは？", "answer": "早起きは三文の徳", "distractors": ["善は急げ", "転ばぬ先の杖", "寝耳に水"], "note": "朝早く起きれば健康や仕事で得をすること。"}, {"category": "ことわざ", "grade": 5, "prompt": "「狭い世界しか知らず、広い世界があることに気づかないこと」を表すことわざは？", "answer": "井の中の蛙大海を知らず", "distractors": ["能ある鷹は爪を隠す", "蛙の子は蛙", "馬の耳に念仏"], "note": "いのなかのかわずたいかいをしらず：自分の知識だけで判断してはいけないという戒め。"}, {"category": "ことわざ", "grade": 5, "prompt": "「本当に実力のある人は、むやみに自慢したり見せびらかしたりしない」ということわざは？", "answer": "能ある鷹は爪を隠す", "distractors": ["虎の威を借る狐", "豚に真珠", "出る杭は打たれる"], "note": "のうあるたかはつめをかくす。"}, {"category": "ことわざ", "grade": 5, "prompt": "「身近なことほど、かえって気づきにくいこと」を表すことわざは？", "answer": "灯台下暗し", "distractors": ["明日は明日の風が吹く", "焼け石に水", "論より証拠"], "note": "とうだいもとくらし：ろうそく立て（灯台）は遠くを照らすが、自分の真下は暗いことから。"}, {"category": "ことわざ", "grade": 5, "prompt": "「失敗しないように、あらかじめしっかり準備しておくこと」を表すことわざは？", "answer": "転ばぬ先の杖", "distractors": ["後の祭り", "泣きっ面に蜂", "二階から目薬"], "note": "ころばぬさきのつえ：事前の備えが大切だという意味。"}, {"category": "ことわざ", "grade": 5, "prompt": "「価値がわからない人に、貴重なものを与えてもむだであること」を表すことわざは？", "answer": "豚に真珠", "distractors": ["馬の耳に念仏", "魚心あれば水心", "飼い犬に手を噛まれる"], "note": "ぶたにしんじゅ：価値がわからない人には貴重なものも役に立たないこと。"}, {"category": "ことわざ", "grade": 5, "prompt": "「どれほど努力して身につけた力も、若いうちに鍛えるべきだ」ということわざは？", "answer": "鉄は熱いうちに打て", "distractors": ["備えあれば憂いなし", "情けは人の為ならず", "住めば都"], "note": "熱いうちなら形を変えやすいことから、成長が早い時期に学ぶ大切さを表します。"}, {"category": "ことわざ", "grade": 6, "prompt": "「他人の力や権威を借りて、いばること」を表すことわざは？", "answer": "虎の威を借る狐", "distractors": ["鴨が葱を背負ってくる", "鳶が鷹を生む", "鶴の一声"], "note": "とらのいをかるきつね。"}, {"category": "ことわざ", "grade": 6, "prompt": "「一度やってしまったことは、二度と元の状態にはもどらないこと」を表すことわざは？", "answer": "覆水盆に返らず", "distractors": ["後悔先に立たず", "一寸先は闇", "画竜点睛"], "note": "ふくすいぼんにかえらず：こぼれた水は盆にもどらないことから。"}, {"category": "ことわざ", "grade": 6, "prompt": "「人に親切にすると、めぐりめぐって自分のためになること」を表すことわざは？", "answer": "情けは人の為ならず", "distractors": ["かわいい子には旅をさせよ", "良薬は口に苦し", "人は見かけによらぬもの"], "note": "※「人のためにならない」ではなく「自分のためになって返ってくる」という意味です。"}, {"category": "ことわざ", "grade": 6, "prompt": "「思いがけないときに突然おどろくような知らせが来ること」を表すことわざは？", "answer": "寝耳に水", "distractors": ["蛙の面に水", "藪から棒", "焼け石に水"], "note": "ねみみにみず：眠っているときに突然水をかけられたように、思いがけずおどろくこと。"}, {"category": "ことわざ", "grade": 6, "prompt": "「議論するよりも、はっきりした事実を見せるほうが説得力がある」ということわざは？", "answer": "論より証拠", "distractors": ["百聞は一見に如かず", "聞くは一時の恥", "言わぬが花"], "note": "ろんよりしょうこ。"}, {"category": "ことわざ", "grade": 6, "prompt": "「どんなことでも、好きであれば自然と上達すること」を表すことわざは？", "answer": "好きこそ物の上手なれ", "distractors": ["習うより慣れよ", "継続は力なり", "案ずるより産むが易し"], "note": "すきこそもののじょうずなれ。"}, {"category": "慣用句", "grade": 4, "prompt": "「とてもびっくりして、言葉が出ない様子」を表す慣用句は？", "answer": "目を丸くする", "distractors": ["目が高い", "目を細める", "目を通す"], "note": "おどろいて目を大きく見開くことから。"}, {"category": "慣用句", "grade": 4, "prompt": "「うれしくてニコニコしている様子」を表す慣用句は？", "answer": "目を細める", "distractors": ["目を回す", "目をつぶる", "目に余る"], "note": "かわいいものを見て喜ぶときなどに使います。"}, {"category": "慣用句", "grade": 4, "prompt": "「ほかのことを考えず、ひとつのことに夢中になること」を表す慣用句は？", "answer": "頭がいっぱい", "distractors": ["頭が固い", "頭をひねる", "頭を下げる"], "note": "ほかのことが考えられないほど夢中な状態。"}, {"category": "慣用句", "grade": 4, "prompt": "「よく考えて工夫すること（悩んで考えること）」を表す慣用句は？", "answer": "頭をひねる", "distractors": ["頭を打つ", "頭を冷やす", "頭が上がらない"], "note": "むずかしい問題を前にして首をかしげて考える様子から。"}, {"category": "慣用句", "grade": 4, "prompt": "「人の秘密などをうっかり話してしまうこと」を表す慣用句は？", "answer": "口が軽い", "distractors": ["口が重い", "口が堅い", "口がすべる"], "note": "秘密を守れずすぐしゃべってしまうこと。反対は「口が堅い」です。"}, {"category": "慣用句", "grade": 5, "prompt": "「人のよいところや価値を見抜く力があること」を表す慣用句は？", "answer": "目が高い", "distractors": ["目が肥える", "目が回る", "目が離せない"], "note": "めがたかい：すぐれたものを見分ける力があること。"}, {"category": "慣用句", "grade": 5, "prompt": "「少しの失敗や欠点を見のがして許してあげること」を表す慣用句は？", "answer": "目をつぶる", "distractors": ["目を見張る", "目をつける", "目を疑う"], "note": "見て見ぬふりをして許すこと。"}, {"category": "慣用句", "grade": 5, "prompt": "「とてもいそがしくて、休むひまもない様子」を表す慣用句は？", "answer": "目が回る", "distractors": ["目を光らせる", "目を奪われる", "目に浮かぶ"], "note": "「目が回るほどいそがしい」のように使います。"}, {"category": "慣用句", "grade": 5, "prompt": "「うわさや話を聞いて、おどろきや疑いをもつ（耳を傾ける）」慣用句で『あきれ果てて聞けない』ではなく『話を聞いておどろく』のは？", "answer": "耳を疑う", "distractors": ["耳が痛い", "耳を貸す", "耳にタコができる"], "note": "信じられないようなことを聞いておどろくこと。"}, {"category": "慣用句", "grade": 5, "prompt": "「同じことを何度も聞かされてうんざりすること」を表す慣用句は？", "answer": "耳にタコができる", "distractors": ["耳が早い", "耳をすます", "耳にはさむ"], "note": "注意や小言をくり返し言われるときなどに使います。"}, {"category": "慣用句", "grade": 5, "prompt": "「自分の欠点をつかれて聞くのがつらいこと」を表す慣用句は？", "answer": "耳が痛い", "distractors": ["耳が遠い", "耳を傾ける", "耳をそろえる"], "note": "図星をさされて気まずい気持ちになること。"}, {"category": "慣用句", "grade": 6, "prompt": "「相手の勢いに負けて、言いたいことが言えない状態」を表す慣用句は？", "answer": "頭が上がらない", "distractors": ["頭が切れる", "頭を抱える", "頭を悩ます"], "note": "お世話になった人や立場が上の人に対して、遠慮して強く言えないときにも使います。"}, {"category": "慣用句", "grade": 6, "prompt": "「自分の力ではどうにもならず、あきらめてお手上げになること」を表す慣用句は？", "answer": "さじを投げる", "distractors": ["手も足も出ない", "腕によりをかける", "肩を落とす"], "note": "医者が薬を調合する「さじ」を投げて治療をあきらめることから。"}, {"category": "慣用句", "grade": 6, "prompt": "「大勢の人が集まって、わくわくして待ち望むこと」を表す慣用句は？", "answer": "首を長くする", "distractors": ["首をかしげる", "首をひねる", "首を縦に振る"], "note": "楽しみにして待ちわびる様子。"}, {"category": "慣用句", "grade": 6, "prompt": "「相手の頼みや提案に賛成・承知すること」を表す慣用句は？", "answer": "首を縦に振る", "distractors": ["首を横に振る", "首をすくめる", "首を突っ込む"], "note": "うなずく動作から。反対に断ることは「首を横に振る」といいます。"}, {"category": "慣用句", "grade": 6, "prompt": "「おどろいたり感激したりして、思わず声をあげる（ため息が出るほど感心する）」のは？", "answer": "舌を巻く", "distractors": ["舌を噛む", "舌が回る", "二枚舌を使う"], "note": "したをまく：相手のすごさに感心しておどろくこと。"}, {"category": "慣用句", "grade": 6, "prompt": "「大事なところで、うっかり失敗してしまうこと」を表す慣用句は？", "answer": "みそをつける", "distractors": ["油を売る", "花を持たせる", "水に流す"], "note": "面目を失うような失敗をすること。"}, {"category": "慣用句", "grade": 6, "prompt": "「過去の争いや失敗をなかったことにして許し合うこと」を表す慣用句は？", "answer": "水に流す", "distractors": ["水と油", "水をさす", "水をあける"], "note": "過去のわだかまりをさっぱり忘れること。"}, {"category": "対義語", "grade": 4, "prompt": "「開始」の反対の意味の言葉（対義語）は？", "answer": "終了", "distractors": ["出発", "継続", "延長"], "note": "開始（はじめる）⇔ 終了（おわる）。"}, {"category": "対義語", "grade": 4, "prompt": "「成功」の反対の意味の言葉（対義語）は？", "answer": "失敗", "distractors": ["完成", "勝利", "達成"], "note": "成功 ⇔ 失敗。"}, {"category": "対義語", "grade": 4, "prompt": "「賛成」の反対の意味の言葉（対義語）は？", "answer": "反対", "distractors": ["協力", "納得", "承諾"], "note": "賛成 ⇔ 反対。"}, {"category": "対義語", "grade": 5, "prompt": "「増加」の反対の意味の言葉（対義語）は？", "answer": "減少", "distractors": ["拡大", "発展", "補充"], "note": "増加（ふえる）⇔ 減少（へる）。"}, {"category": "対義語", "grade": 5, "prompt": "「輸出」の反対の意味の言葉（対義語）は？", "answer": "輸入", "distractors": ["運送", "移動", "貿易"], "note": "輸出（外国へ送る）⇔ 輸入（外国から取り入れる）。"}, {"category": "対義語", "grade": 5, "prompt": "「原因」の反対の意味の言葉（対義語）は？", "answer": "結果", "distractors": ["理由", "過程", "目的"], "note": "原因（もと）⇔ 結果（あらわれたこと）。"}, {"category": "対義語", "grade": 6, "prompt": "「抽象」の反対の意味の言葉（対義語）は？", "answer": "具体", "distractors": ["理論", "想像", "仮想"], "note": "抽象（ぼんやり全体をとらえる）⇔ 具体（はっきりした形がある）。"}, {"category": "対義語", "grade": 6, "prompt": "「消費」の反対の意味の言葉（対義語）は？", "answer": "生産", "distractors": ["使用", "販売", "浪費"], "note": "消費（つかう）⇔ 生産（つくりだす）。"}, {"category": "対義語", "grade": 6, "prompt": "「縮小」の反対の意味の言葉（対義語）は？", "answer": "拡大", "distractors": ["短縮", "減少", "圧縮"], "note": "縮小（ちいさくする）⇔ 拡大（おおきくする）。"}, {"category": "類義語", "grade": 5, "prompt": "「協力」と意味が近い言葉（類義語）は？", "answer": "援助", "distractors": ["対立", "競争", "妨害"], "note": "力を合わせて助けるという意味で近い言葉です。"}, {"category": "類義語", "grade": 6, "prompt": "「詳細（しょうさい）」と意味が近い言葉（類義語）は？", "answer": "精密", "distractors": ["簡潔", "省略", "大まか"], "note": "細かくくわしいという意味で近い言葉です。"}, {"category": "同音異義語", "grade": 5, "prompt": "「新しい【きかい】を手に入れる（チャンス）」の【きかい】にあてはまる漢字は？", "answer": "機会", "distractors": ["機械", "奇怪", "棋界"], "note": "チャンス＝「機会」、動く装置＝「機械」、あやしくふしぎ＝「奇怪」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「決定に対して【いぎ】を申し立てる」の【いぎ】にあてはまる漢字は？", "answer": "異議", "distractors": ["意義", "威儀", "移義"], "note": "反対の意見＝「異議」、価値や意味＝「意義」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「相手と条件について【こうしょう】する」の【こうしょう】にあてはまる漢字は？", "answer": "交渉", "distractors": ["高尚", "考証", "公称"], "note": "話し合って決めようとすること＝「交渉」、品格が高いこと＝「高尚」。"}, {"category": "同音異義語", "grade": 5, "prompt": "「川の水をせき止めるため、工事の【しこう】を始める」の【しこう】は？", "answer": "施工", "distractors": ["思考", "志向", "試行"], "note": "工事を行うこと＝「施工（せこう／しこう）」、考えること＝「思考」、試してみること＝「試行」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「問題の解決を【はか】る（実現しようと計画する）」の【はか】るは？", "answer": "図る", "distractors": ["測る", "量る", "計る"], "note": "計画する＝「図る」、長さ・深さ＝「測る」、重さ・かさ＝「量る」、時間・数＝「計る」。"}, {"category": "同音異義語", "grade": 5, "prompt": "「体重計で重さを【はか】る」の【はか】るにあてはまる漢字は？", "answer": "量る", "distractors": ["測る", "計る", "図る"], "note": "重さや体積（かさ）は「量る」、身長や距離は「測る」、時間や気温は「計る」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「国を【おさ】める（政治をしてまとめる）」の【おさ】めるは？", "answer": "治める", "distractors": ["修める", "納める", "収める"], "note": "国や水害をしずめる＝「治める」、学業を身につける＝「修める」、税や品を差し出す＝「納める」、しまう＝「収める」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「税金を期日までに【おさ】める」の【おさ】めるは？", "answer": "納める", "distractors": ["収める", "治める", "修める"], "note": "お金や品をきちんとお渡しする＝「納める」、成功や成果を得る・しまう＝「収める」。"}, {"category": "同音異義語", "grade": 5, "prompt": "「大声を出して【いがい】な結果におどろく」の【いがい】は？", "answer": "意外", "distractors": ["以外", "遺骸", "移外"], "note": "思いのほか・予想外＝「意外」、それを取りのぞいた残り＝「以外」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「事件の真相を【ついきゅう】する（問いただして調べる）」の【ついきゅう】は？", "answer": "追及", "distractors": ["追求", "追究", "追給"], "note": "責任や真相を問い詰める＝「追及」、理想や幸福を求める＝「追求」、学問や真理を深く調べる＝「追究」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「友だちの意見に【どうい】する（同じ考えに賛成する）」の【どうい】は？", "answer": "同意", "distractors": ["同位", "導意", "動意"], "note": "同じ意見・賛成＝「同意」、同じ順位＝「同位」。"}, {"category": "同音異義語", "grade": 5, "prompt": "「自分の【きょうぐう】をふり返る」の【きょうぐう】にあてはまる漢字は？", "answer": "境遇", "distractors": ["強遇", "供遇", "協遇"], "note": "きょうぐう（その人の置かれた立場や環境）＝「境遇」。"}, {"category": "接続詞", "grade": 5, "prompt": "「雨が降ってきた。（　　）、運動会は延期になった。」の（　　）に入る適切な接続詞は？", "answer": "したがって", "distractors": ["ところが", "なぜなら", "それとも"], "note": "前のことが原因で、後ろの結果になる「順接」なので「したがって」が入ります。"}, {"category": "接続詞", "grade": 5, "prompt": "「一生懸命練習した。（　　）、本番では力を出し切れなかった。」に入る接続詞は？", "answer": "しかし", "distractors": ["だから", "つまり", "しかも"], "note": "前の内容から予想されることと反対の結果が続く「逆接」なので「しかし」が入ります。"}, {"category": "接続詞", "grade": 6, "prompt": "「彼は毎日早起きしている。（　　）、朝の空気が好きだからだ。」に入る接続詞は？", "answer": "なぜなら", "distractors": ["それで", "けれども", "ならびに"], "note": "後ろに理由や原因の説明が続くので「なぜなら」が入ります。"}, {"category": "接続詞", "grade": 6, "prompt": "「要するに、準備が不足していたのだ。」の『要するに』と同じ働きの接続詞は？", "answer": "つまり", "distractors": ["ちなみに", "ところが", "そのうえ"], "note": "前の内容を短くまとめ直す「言い換え・まとめ」の接続詞は「つまり」です。"}, {"category": "接続詞", "grade": 5, "prompt": "「明日は晴れるだろう。（　　）、傘は持っていった方が安心だ。」に入る接続詞は？", "answer": "それでも", "distractors": ["そのため", "すなわち", "あるいは"], "note": "「晴れるだろう」という前提を認めつつ反対の行動をとるので「それでも」が入ります。"}, {"category": "接続詞", "grade": 6, "prompt": "「この本は内容がおもしろい。（　　）、絵も美しい。」に入る接続詞は？", "answer": "そのうえ", "distractors": ["ただし", "ところが", "なぜなら"], "note": "前の事柄にさらに付け加える「添加」の接続詞は「そのうえ」です。"}, {"category": "熟語の構成", "grade": 5, "prompt": "「岩石」や「温暖」のように、似た意味の漢字が並んだ熟語はどれ？", "answer": "道路", "distractors": ["売買", "登山", "高速"], "note": "「道」と「路」は似た意味。「売買」は反対の意味、「登山」は山に登る、「高速」は上の字が下の字を修飾。"}, {"category": "熟語の構成", "grade": 5, "prompt": "「天地」や「善悪」のように、反対の意味の漢字が並んだ熟語はどれ？", "answer": "前後", "distractors": ["森林", "読書", "地震"], "note": "「前」と「後」は反対の意味。「森林」は似た意味、「読書」は書を読む、「地震」は地が震える。"}, {"category": "熟語の構成", "grade": 6, "prompt": "「登山（山に登る）」や「読書（書を読む）」と同じ構成の熟語はどれ？", "answer": "着席", "distractors": ["寒冷", "左右", "頭痛"], "note": "「着席」＝席に着く（下の字が目的語）。「寒冷」は似た意味、「左右」は反対、「頭痛」は頭が痛む。"}, {"category": "熟語の構成", "grade": 6, "prompt": "「日没（日が没する）」や「地震（地が震える）」と同じ『主語＋述語』の熟語はどれ？", "answer": "頭痛", "distractors": ["作曲", "深夜", "明暗"], "note": "「頭痛」＝頭が痛む（主語＋述語）。「作曲」は曲を作る、「深夜」は深い夜（修飾）、「明暗」は反対。"}, {"category": "熟語の構成", "grade": 6, "prompt": "「早朝（早い朝）」や「高層（高い層）」と同じ『上の字が下の字を修飾する』熟語はどれ？", "answer": "新車", "distractors": ["前後", "乗車", "雷鳴"], "note": "「新車」＝新しい車（修飾）。「前後」は反対、「乗車」は車に乗る、「雷鳴」は雷が鳴る。"}, {"category": "熟語の構成", "grade": 6, "prompt": "「非常」「無人」「不潔」のように、上の字が下の字の意味を打ち消す熟語はどれ？", "answer": "未完", "distractors": ["大木", "作文", "姉妹"], "note": "「未」はまだ〜ないという意味の打ち消しの漢字です。"}, {"category": "故事成語", "grade": 6, "prompt": "「つじつまが合わず、言っていることや行いがくいちがうこと」を表す故事成語は？", "answer": "矛盾", "distractors": ["推敲", "杞憂", "蛇足"], "note": "むじゅん：どんな盾も突き通す矛と、どんな矛も防ぐ盾を売っていた商人の故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「文章や詩をよりよいものにするため、何度も練り直すこと」を表す故事成語は？", "answer": "推敲", "distractors": ["矛盾", "登竜門", "白眉"], "note": "すいこう：「門を押す」か「門をたたく（敲く）」か迷った詩人の故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「しなくてもよい心配、取り越し苦労をすること」を表す故事成語は？", "answer": "杞憂", "distractors": ["蛇足", "漁夫の利", "完璧"], "note": "きゆう：杞の国の人が「天が落ちてきたらどうしよう」と心配した故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「二人が争っているすきに、第三者が横から利益を横取りすること」を表す故事成語は？", "answer": "漁夫の利", "distractors": ["五十歩百歩", "朝三暮四", "四面楚歌"], "note": "ぎょふのり：シギとハマグリが争っている間に漁師が両方捕まえた故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「程度に少しの差はあっても、本質的にはほとんど同じであること」を表す故事成語は？", "answer": "五十歩百歩", "distractors": ["画竜点睛", "温故知新", "背水の陣"], "note": "ごじっぽひゃっぽ：戦場で50歩逃げた者が100歩逃げた者を笑った故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「付け加える必要のない、余計なもの・むだなこと」を表す故事成語は？", "answer": "蛇足", "distractors": ["推敲", "杞憂", "破竹の勢い"], "note": "だそく：蛇の絵を早く描いたのに、余計な足を描き足して負けた故事から。"}, {"category": "四字熟語", "grade": 6, "prompt": "「仲間どうしで励まし合い、学び合って実力を高めること」を表す四字熟語は？", "answer": "切磋琢磨", "distractors": ["臥薪嘗胆", "四面楚歌", "本末転倒"], "note": "せっさたくま：玉や石を切ったりみがいたりして美しく仕上げることから。"}, {"category": "四字熟語", "grade": 6, "prompt": "「大事なことと些細なことを取り違えて、順序が逆になること」を表す四字熟語は？", "answer": "本末転倒", "distractors": ["因果応報", "意気消沈", "優柔不断"], "note": "ほんまつてんとう：根本（本）と枝先（末）がひっくり返ること。"}, {"category": "四字熟語", "grade": 6, "prompt": "「まわりがすべて敵ばかりで、助けがまったくない孤立した状態」を表す四字熟語は？", "answer": "四面楚歌", "distractors": ["五里霧中", "危機一髪", "孤立無援"], "note": "しめんそか：項羽が囲まれた際、周囲から故郷の楚の歌が聞こえてきた故事から。"}, {"category": "四字熟語", "grade": 6, "prompt": "「昔のことをよく調べて、そこから新しい知識や考えを見つけ出すこと」を表す四字熟語は？", "answer": "温故知新", "distractors": ["日進月歩", "試行錯誤", "公明正大"], "note": "おんこちしん：孔子の『論語』に由来する四字熟語。"}, {"category": "慣用句", "grade": 6, "prompt": "「相手を言いくるめようとして、つじつまの合わないごまかしや嘘をつくこと」を何という？", "answer": "二枚舌を使う", "distractors": ["舌を巻く", "舌の根も乾かぬうちに", "猫の手も借りたい"], "note": "その場によってちがうことを言う人に対して使います。"}, {"category": "慣用句", "grade": 6, "prompt": "「自分の利益や都合を優先して、理屈に合わないことを強引に押し通すこと」を何という？", "answer": "我田引水", "distractors": ["自画自賛", "針小棒大", "単刀直入"], "note": "がでんいんすい：自分の田んぼにばかり水を引くことから。"}, {"category": "慣用句", "grade": 6, "prompt": "「小さなことを大げさに言いふらすこと」を表す四字熟語は？", "answer": "針小棒大", "distractors": ["我田引水", "言語道断", "半信半疑"], "note": "しんしょうぼうだい：針ほど小さいことを棒ほど大きいと言うことから。"}, {"category": "ことわざ", "grade": 6, "prompt": "「どんなにすぐれたものにも、少しの欠点はあるものだ」を表すことわざは？", "answer": "玉に瑕", "distractors": ["鬼に金棒", "花に嵐", "月に叢雲"], "note": "たまにきず：美しい宝石（玉）に小さな傷があることから。"}, {"category": "ことわざ", "grade": 6, "prompt": "「強い人がさらに強い武器や力を得て、いっそう強くなること」を表すことわざは？", "answer": "鬼に金棒", "distractors": ["猫に小判", "豚に真珠", "渡りに船"], "note": "おににかなぼう：もともと強い鬼が金棒を持つことから。"}, {"category": "ことわざ", "grade": 6, "prompt": "「人のうわさや悪口も、しばらくすれば自然に消えて忘られる」ということわざは？", "answer": "人の噂も七十五日", "distractors": ["壁に耳あり障子に目あり", "口は禍の元", "嘘から出た誠"], "note": "世間の人の関心は長くは続かないという意味。"}];
+
+ const TARGET_CORRECT = 10;
+ const STORAGE_KEY = "kanji_lock_nagoya_nanzan_v1";
+
+ let state = {
+ correctCount: 0,
+ streak: 0,
+ gradeFilter: "all",
+ mode: "mixed",
+ shortcutName: "漢字クリア解除",
+ soundOn: true,
+ currentQuestion: null,
+ answered: false,
+ usedKanjiIndices: [],
+ usedVocabIndices: [],
+ traceVisible: false,
+ strokes: [],
+ currentStroke: null,
+ isDrawing: false,
+ pendingResetOnReturn: false,
+ playQuestionSound: false
+ };
+
+ try {
+ const saved = localStorage.getItem(STORAGE_KEY);
+ if (saved) {
+ const parsed = JSON.parse(saved);
+ if (parsed.shortcutName) state.shortcutName = String(parsed.shortcutName);
+ if (parsed.gradeFilter) state.gradeFilter = parsed.gradeFilter;
+ if (parsed.mode) state.mode = parsed.mode;
+ if (typeof parsed.soundOn === "boolean") state.soundOn = parsed.soundOn;
+ }
+ } catch (e) {}
+
+ // Built-in Confetti Effect (Zero external dependency)
+ const confettiCanvas = document.getElementById("confettiCanvas");
+ const confettiCtx = confettiCanvas.getContext("2d");
+ let confettiAnimId = null;
+
+ function launchConfetti() {
+ if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+ confettiCanvas.width = window.innerWidth;
+ confettiCanvas.height = window.innerHeight;
+ confettiCanvas.classList.remove("hidden");
+
+ const colors = ["#4f46e5", "#10b981", "#f59e0b", "#ec4899", "#0ea5e9"];
+ const pieces = Array.from({ length: 85 }, () => ({
+ x: Math.random() * confettiCanvas.width,
+ y: -20 - Math.random() * 140,
+ w: 7 + Math.random() * 6,
+ h: 5 + Math.random() * 6,
+ vx: (Math.random() - 0.5) * 4,
+ vy: 3 + Math.random() * 4,
+ rot: Math.random() * Math.PI * 2,
+ vrot: (Math.random() - 0.5) * 0.2,
+ color: colors[Math.floor(Math.random() * colors.length)]
+ }));
+
+ let frames = 0;
+ function tick() {
+ frames++;
+ confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+ let alive = false;
+ pieces.forEach((p) => {
+ p.x += p.vx;
+ p.y += p.vy;
+ p.vy += 0.06;
+ p.rot += p.vrot;
+ if (p.y < confettiCanvas.height + 20) alive = true;
+ confettiCtx.save();
+ confettiCtx.translate(p.x, p.y);
+ confettiCtx.rotate(p.rot);
+ confettiCtx.fillStyle = p.color;
+ confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+ confettiCtx.restore();
+ });
+
+ if (alive && frames < 160) {
+ confettiAnimId = requestAnimationFrame(tick);
+ } else {
+ confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+ confettiCanvas.classList.add("hidden");
+ confettiAnimId = null;
+ }
+ }
+ confettiAnimId = requestAnimationFrame(tick);
+ }
+
+ // Web Audio API Sound Effects
+ let audioCtx = null;
+ function playTone(type) {
+ if (!state.soundOn) return;
+ try {
+ if (!audioCtx) {
+ const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+ if (!AudioContextClass) return;
+ audioCtx = new AudioContextClass();
+ }
+ if (audioCtx.state === "suspended") audioCtx.resume();
+ const now = audioCtx.currentTime;
+
+ if (type === "correct") {
+ // ピンポーン音 (B5 -> G5)
+ [
+ { freq: 987.77, start: 0, dur: 0.16 },
+ { freq: 783.99, start: 0.13, dur: 0.42 }
+ ].forEach((n) => {
+ const osc = audioCtx.createOscillator();
+ const gain = audioCtx.createGain();
+ osc.type = "sine";
+ osc.frequency.setValueAtTime(n.freq, now + n.start);
+ gain.gain.setValueAtTime(0.001, now + n.start);
+ gain.gain.linearRampToValueAtTime(0.18, now + n.start + 0.015);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+ osc.start(now + n.start);
+ osc.stop(now + n.start + n.dur + 0.02);
+ });
+ } else if (type === "wrong") {
+ // ブーブー音 (2連ブザー)
+ [
+ { start: 0, dur: 0.14 },
+ { start: 0.20, dur: 0.24 }
+ ].forEach((n) => {
+ const osc = audioCtx.createOscillator();
+ const filter = audioCtx.createBiquadFilter();
+ const gain = audioCtx.createGain();
+ osc.type = "sawtooth";
+ osc.frequency.setValueAtTime(145, now + n.start);
+ filter.type = "lowpass";
+ filter.frequency.setValueAtTime(520, now + n.start);
+ gain.gain.setValueAtTime(0.001, now + n.start);
+ gain.gain.linearRampToValueAtTime(0.16, now + n.start + 0.015);
+ gain.gain.setValueAtTime(0.16, now + n.start + n.dur - 0.04);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+ osc.connect(filter);
+ filter.connect(gain);
+ gain.connect(audioCtx.destination);
+ osc.start(now + n.start);
+ osc.stop(now + n.start + n.dur + 0.02);
+ });
+ } else if (type === "question") {
+ // ジャジャン！音 (問題きり替わりジングル)
+ [
+ { freqs: [392.00, 493.88, 587.33], start: 0, dur: 0.09 },
+ { freqs: [523.25, 659.25, 783.99], start: 0.12, dur: 0.34 }
+ ].forEach((chord) => {
+ chord.freqs.forEach((freq) => {
+ const osc = audioCtx.createOscillator();
+ const gain = audioCtx.createGain();
+ osc.type = "triangle";
+ osc.frequency.setValueAtTime(freq, now + chord.start);
+ gain.gain.setValueAtTime(0.001, now + chord.start);
+ gain.gain.linearRampToValueAtTime(0.08, now + chord.start + 0.015);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + chord.start + chord.dur);
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+ osc.start(now + chord.start);
+ osc.stop(now + chord.start + chord.dur + 0.02);
+ });
+ });
+ } else if (type === "clear") {
+ [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+ const osc = audioCtx.createOscillator();
+ const gain = audioCtx.createGain();
+ osc.type = "sine";
+ osc.frequency.setValueAtTime(freq, now + i * 0.1);
+ gain.gain.setValueAtTime(0.15, now + i * 0.1);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+ osc.connect(gain);
+ gain.connect(audioCtx.destination);
+ osc.start(now + i * 0.1);
+ osc.stop(now + i * 0.1 + 0.42);
+ });
+ }
+ } catch (e) {}
+ }
+
+ // DOM Elements
+ const progressText = document.getElementById("progressText");
+ const remainingText = document.getElementById("remainingText");
+ const streakText = document.getElementById("streakText");
+ const stampRow = document.getElementById("stampRow");
+ const quizCard = document.getElementById("quizCard");
+ const unlockCard = document.getElementById("unlockCard");
+ const questionBadge = document.getElementById("questionBadge");
+ const promptInstruction = document.getElementById("promptInstruction");
+ const promptDisplay = document.getElementById("promptDisplay");
+ const choiceArea = document.getElementById("choiceArea");
+ const handwritingArea = document.getElementById("handwritingArea");
+ const drawCanvas = document.getElementById("drawCanvas");
+ const traceOverlay = document.getElementById("traceOverlay");
+ const traceChar = document.getElementById("traceChar");
+ const modelRevealBox = document.getElementById("modelRevealBox");
+ const modelKanjiChar = document.getElementById("modelKanjiChar");
+ const modelKanjiInfo = document.getElementById("modelKanjiInfo");
+ const checkHandwritingBtn = document.getElementById("checkHandwritingBtn");
+ const drawHintMsg = document.getElementById("drawHintMsg");
+ const selfGradeBtns = document.getElementById("selfGradeBtns");
+ const feedbackArea = document.getElementById("feedbackArea");
+ const feedbackTitle = document.getElementById("feedbackTitle");
+ const feedbackDetail = document.getElementById("feedbackDetail");
+ const nextBtn = document.getElementById("nextBtn");
+
+ const shortcutLaunchLink = document.getElementById("shortcutLaunchLink");
+ const shortcutNameBadge = document.getElementById("shortcutNameBadge");
+ const settingsModal = document.getElementById("settingsModal");
+ const shortcutNameInput = document.getElementById("shortcutNameInput");
+ const gradeSelect = document.getElementById("gradeSelect");
+ const modeSelect = document.getElementById("modeSelect");
+ const guideShortcutName = document.getElementById("guideShortcutName");
+ const soundIcon = document.getElementById("soundIcon");
+ const soundLabel = document.getElementById("soundLabel");
+ const toast = document.getElementById("toast");
+
+ function showToast(msg) {
+ toast.textContent = msg;
+ toast.classList.remove("hidden");
+ setTimeout(() => toast.classList.add("hidden"), 2400);
+ }
+
+ function shuffle(arr) {
+ const copy = [...arr];
+ for (let i = copy.length - 1; i > 0; i--) {
+ const j = Math.floor(Math.random() * (i + 1));
+ [copy[i], copy[j]] = [copy[j], copy[i]];
+ }
+ return copy;
+ }
+
+ function updateSoundUI() {
+ soundIcon.textContent = state.soundOn ? "🔊" : "🔇";
+ soundLabel.textContent = state.soundOn ? "音ON" : "消音";
+ }
+
+ function updateShortcutLinks() {
+ const name = state.shortcutName.trim() || "漢字クリア解除";
+ shortcutLaunchLink.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+ shortcutNameBadge.textContent = name;
+ guideShortcutName.textContent = name;
+ }
+
+ function renderProgress() {
+ progressText.textContent = `${state.correctCount} / ${TARGET_CORRECT} 問クリア`;
+ const rem = Math.max(0, TARGET_CORRECT - state.correctCount);
+ remainingText.textContent = rem === 0 ? "達成！" : `あと ${rem} 問`;
+ streakText.textContent = `連続正解: ${state.streak}`;
+
+ stampRow.innerHTML = "";
+ for (let i = 0; i < TARGET_CORRECT; i++) {
+ const done = i < state.correctCount;
+ const slot = document.createElement("div");
+ slot.className = done ? "stamp-slot done" : "stamp-slot";
+ slot.textContent = done ? "★" : String(i + 1);
+ stampRow.appendChild(slot);
+ }
+ }
+
+ function getFilteredKanjiIndices() {
+ const indices = [];
+ for (let i = 0; i < KANJI_BANK.length; i++) {
+ if (state.gradeFilter === "all" || String(KANJI_BANK[i].grade) === String(state.gradeFilter)) {
+ indices.push(i);
+ }
+ }
+ return indices;
+ }
+
+ function getFilteredVocabIndices() {
+ const indices = [];
+ for (let i = 0; i < VOCAB_BANK.length; i++) {
+ if (state.gradeFilter === "all" || String(VOCAB_BANK[i].grade) === String(state.gradeFilter)) {
+ indices.push(i);
+ }
+ }
+ return indices;
+ }
+
+ function pickKanjiItem() {
+ const pool = getFilteredKanjiIndices();
+ let available = pool.filter((i) => !state.usedKanjiIndices.includes(i));
+ if (available.length === 0) {
+ state.usedKanjiIndices = state.usedKanjiIndices.filter((i) => !pool.includes(i));
+ available = pool;
+ }
+ const idx = available[Math.floor(Math.random() * available.length)];
+ state.usedKanjiIndices.push(idx);
+ return KANJI_BANK[idx];
+ }
+
+ function pickVocabItem() {
+ const pool = getFilteredVocabIndices();
+ let available = pool.filter((i) => !state.usedVocabIndices.includes(i));
+ if (available.length === 0) {
+ state.usedVocabIndices = state.usedVocabIndices.filter((i) => !pool.includes(i));
+ available = pool;
+ }
+ const idx = available[Math.floor(Math.random() * available.length)];
+ state.usedVocabIndices.push(idx);
+ return VOCAB_BANK[idx];
+ }
+
+ function chooseQuestionType() {
+ if (state.mode === "vocab") return "vocab";
+ if (state.mode === "reading") return "reading";
+ if (state.mode === "radical_stroke") {
+ return Math.random() < 0.5 ? "radical" : "strokes";
+ }
+ if (state.mode === "handwriting") return "handwriting";
+ if (state.mode === "auto_only") {
+ const r = Math.random();
+ if (r < 0.45) return "vocab";
+ if (r < 0.75) return "reading";
+ return Math.random() < 0.5 ? "radical" : "strokes";
+ }
+
+ const roll = Math.random();
+ if (roll < 0.40) return "vocab";
+ if (roll < 0.66) return "reading";
+ if (roll < 0.82) return Math.random() < 0.5 ? "radical" : "strokes";
+ return "handwriting";
+ }
+
+ function formatHighlightedContext(ctxStr) {
+ return ctxStr.replace(/【(.+?)】/, `<span class="highlight-kanji">$1</span>`);
+ }
+
+ function formatBlankContext(ctxStr) {
+ return ctxStr.replace(/【(.+?)】/, `<span class="blank-kanji">？</span>`);
+ }
+
+ // Canvas Drawing Logic
+ const ctx = drawCanvas.getContext("2d");
+
+ function resizeCanvas() {
+ const rect = drawCanvas.getBoundingClientRect();
+ if (!rect.width || !rect.height) return;
+ const dpr = window.devicePixelRatio || 1;
+ drawCanvas.width = rect.width * dpr;
+ drawCanvas.height = rect.height * dpr;
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ redrawAllStrokes();
+ }
+
+ function redrawAllStrokes() {
+ const rect = drawCanvas.getBoundingClientRect();
+ ctx.clearRect(0, 0, rect.width, rect.height);
+ ctx.lineCap = "round";
+ ctx.lineJoin = "round";
+ ctx.strokeStyle = "#1e293b";
+ ctx.lineWidth = 7;
+
+ const drawPath = (pts) => {
+ if (!pts || pts.length === 0) return;
+ ctx.beginPath();
+ ctx.moveTo(pts[0].x, pts[0].y);
+ if (pts.length === 1) {
+ ctx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
+ } else {
+ for (let i = 1; i < pts.length; i++) {
+ ctx.lineTo(pts[i].x, pts[i].y);
+ }
+ }
+ ctx.stroke();
+ };
+
+ state.strokes.forEach(drawPath);
+ if (state.currentStroke) drawPath(state.currentStroke);
+ }
+
+ function getPointerPos(e) {
+ const rect = drawCanvas.getBoundingClientRect();
+ return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+ }
+
+ function updateHandwritingButtons() {
+ const hasInk = state.strokes.length > 0;
+ checkHandwritingBtn.disabled = !hasInk;
+ drawHintMsg.classList.toggle("hidden", hasInk);
+ }
+
+ drawCanvas.addEventListener("pointerdown", (e) => {
+ if (state.answered) return;
+ e.preventDefault();
+ drawCanvas.setPointerCapture(e.pointerId);
+ state.isDrawing = true;
+ state.currentStroke = [getPointerPos(e)];
+ redrawAllStrokes();
+ });
+
+ drawCanvas.addEventListener("pointermove", (e) => {
+ if (!state.isDrawing || state.answered) return;
+ e.preventDefault();
+ state.currentStroke.push(getPointerPos(e));
+ redrawAllStrokes();
+ });
+
+ function finishStroke() {
+ if (!state.isDrawing) return;
+ state.isDrawing = false;
+ if (state.currentStroke && state.currentStroke.length > 0) {
+ state.strokes.push(state.currentStroke);
+ }
+ state.currentStroke = null;
+ redrawAllStrokes();
+ updateHandwritingButtons();
+ }
+
+ drawCanvas.addEventListener("pointerup", finishStroke);
+ drawCanvas.addEventListener("pointercancel", finishStroke);
+
+ function resetHandwritingPad() {
+ state.strokes = [];
+ state.currentStroke = null;
+ state.isDrawing = false;
+ state.traceVisible = false;
+ traceOverlay.classList.add("hidden");
+ modelRevealBox.classList.add("hidden");
+ checkHandwritingBtn.classList.remove("hidden");
+ selfGradeBtns.classList.add("hidden");
+ redrawAllStrokes();
+ updateHandwritingButtons();
+ }
+
+ function loadNextQuestion() {
+ if (state.correctCount >= TARGET_CORRECT) {
+ showUnlockScreen();
+ return;
+ }
+ if (state.playQuestionSound) {
+ playTone("question");
+ }
+ state.playQuestionSound = true;
+
+ state.answered = false;
+ feedbackArea.classList.add("hidden");
+ const qType = chooseQuestionType();
+ const questionMeta = document.getElementById("questionMeta");
+
+ choiceArea.innerHTML = "";
+ choiceArea.classList.add("hidden");
+ handwritingArea.classList.add("hidden");
+
+ if (qType === "vocab") {
+ const vItem = pickVocabItem();
+ state.currentQuestion = { item: vItem, qType };
+ questionBadge.textContent = `📚 ${vItem.category}クイズ`;
+ questionBadge.className = "mode-badge badge-reading";
+ questionMeta.textContent = `小学${vItem.grade}年生レベル`;
+ promptInstruction.textContent = "意味や説明にあう言葉をえらぼう！";
+ promptDisplay.innerHTML = `<p class="prompt-sentence" style="font-size:20px;">${vItem.prompt}</p>`;
+
+ const options = shuffle([vItem.answer, ...vItem.distractors]);
+ choiceArea.classList.remove("hidden");
+ renderChoices(options, vItem.answer, () => `正解は「${vItem.answer}」：${vItem.note}`);
+ return;
+ }
+
+ const item = pickKanjiItem();
+ state.currentQuestion = { item, qType };
+ questionMeta.textContent = `小学${item.grade}年生 配当漢字`;
+
+ if (qType === "reading") {
+ questionBadge.textContent = "📖 読みの4択クイズ";
+ questionBadge.className = "mode-badge badge-reading";
+ promptInstruction.textContent = "色がついた漢字の正しい「読み」をえらぼう！";
+ promptDisplay.innerHTML = `<p class="prompt-sentence">${formatHighlightedContext(item.context)}</p>`;
+
+ const options = shuffle([item.reading, ...item.distractors]);
+ choiceArea.classList.remove("hidden");
+ renderChoices(options, item.reading, () => `正解は「${item.reading}」（${item.kanji}：${item.strokes}画・部首「${item.radical}」）`);
+ } else if (qType === "radical") {
+ questionBadge.textContent = "🧩 部首クイズ";
+ questionBadge.className = "mode-badge badge-radical";
+ promptInstruction.textContent = "この漢字の正しい「部首」はどれかな？";
+ promptDisplay.innerHTML = `
+ <div class="kanji-font big-kanji">${item.kanji}</div>
+ <p class="sub-context">${item.context.replace(/[【】]/g, "")}</p>
+ `;
+
+ const options = shuffle([item.radical, ...item.radicalDistractors]);
+ choiceArea.classList.remove("hidden");
+ renderChoices(options, item.radical, () => `「${item.kanji}」の部首は「${item.radical}」（総画数：${item.strokes}画）です。`);
+ } else if (qType === "strokes") {
+ questionBadge.textContent = "✏️ 画数クイズ";
+ questionBadge.className = "mode-badge badge-strokes";
+ promptInstruction.textContent = "この漢字は全部で何画かな？";
+ promptDisplay.innerHTML = `
+ <div class="kanji-font big-kanji">${item.kanji}</div>
+ <p class="sub-context">${item.context.replace(/[【】]/g, "")}</p>
+ `;
+
+ const offsets = shuffle([-2, -1, 1, 2, 3]).slice(0, 3);
+ const wrongStrokes = offsets.map((d) => Math.max(2, item.strokes + d));
+ const uniqueChoices = Array.from(new Set([item.strokes, ...wrongStrokes]));
+ while (uniqueChoices.length < 4) {
+ uniqueChoices.push(item.strokes + uniqueChoices.length + 1);
+ }
+ const options = shuffle(uniqueChoices.map((n) => `${n}画`));
+ choiceArea.classList.remove("hidden");
+ renderChoices(options, `${item.strokes}画`, () => `「${item.kanji}」は ${item.strokes}画（部首：${item.radical}）です。`);
+ } else {
+ questionBadge.textContent = "✍️ 手書き確認";
+ questionBadge.className = "mode-badge badge-handwriting";
+ promptInstruction.textContent = "あてはまる漢字を手書きで書いてみよう！";
+ promptDisplay.innerHTML = `
+ <p class="prompt-sentence">${formatBlankContext(item.context)}</p>
+ <p class="reading-hint">読み：${item.reading}（${item.strokes}画）</p>
+ `;
+
+ traceChar.textContent = item.kanji;
+ handwritingArea.classList.remove("hidden");
+ resetHandwritingPad();
+ requestAnimationFrame(resizeCanvas);
+ }
+ }
+
+ function renderChoices(options, correctValue, getExplanation) {
+ options.forEach((opt) => {
+ const btn = document.createElement("button");
+ btn.type = "button";
+ btn.className = "choice-btn";
+ btn.textContent = opt;
+ btn.addEventListener("click", () => handleChoiceAnswer(btn, opt, correctValue, getExplanation()));
+ choiceArea.appendChild(btn);
+ });
+ }
+
+ function handleChoiceAnswer(clickedBtn, selected, correctValue, explanation) {
+ if (state.answered) return;
+ state.answered = true;
+ const isCorrect = selected === correctValue;
+
+ Array.from(choiceArea.children).forEach((btn) => {
+ btn.disabled = true;
+ if (btn.textContent === correctValue) {
+ btn.className = "choice-btn correct";
+ } else if (btn === clickedBtn && !isCorrect) {
+ btn.className = "choice-btn wrong";
+ } else {
+ btn.className = "choice-btn dimmed";
+ }
+ });
+
+ if (isCorrect) {
+ state.correctCount += 1;
+ state.streak += 1;
+ playTone("correct");
+ feedbackArea.className = "feedback-banner ok";
+ feedbackTitle.textContent = "⭕ せいかい！";
+ } else {
+ state.streak = 0;
+ playTone("wrong");
+ feedbackArea.className = "feedback-banner ng";
+ feedbackTitle.textContent = "❌ おしい！";
+ }
+ feedbackDetail.textContent = explanation;
+ feedbackArea.classList.remove("hidden");
+ nextBtn.textContent = state.correctCount >= TARGET_CORRECT ? "クリア画面へ →" : "次の問題へ →";
+ renderProgress();
+ }
+
+ function showUnlockScreen() {
+ quizCard.classList.add("hidden");
+ unlockCard.classList.remove("hidden");
+ updateShortcutLinks();
+ playTone("clear");
+ launchConfetti();
+ }
+
+ function restartChallenge() {
+ state.pendingResetOnReturn = false;
+ state.correctCount = 0;
+ state.streak = 0;
+ state.usedKanjiIndices = [];
+ state.usedVocabIndices = [];
+ unlockCard.classList.add("hidden");
+ quizCard.classList.remove("hidden");
+ renderProgress();
+ loadNextQuestion();
+ }
+
+ function performAutoResetAfterUnlock() {
+ if (!state.pendingResetOnReturn) return;
+ restartChallenge();
+ showToast("進捗をリセットしました");
+ }
+
+ shortcutLaunchLink.addEventListener("click", () => {
+ state.pendingResetOnReturn = true;
+ setTimeout(performAutoResetAfterUnlock, 600);
+ });
+
+ document.addEventListener("visibilitychange", () => {
+ if (document.visibilityState === "visible" && state.pendingResetOnReturn) {
+ performAutoResetAfterUnlock();
+ }
+ });
+
+ window.addEventListener("pageshow", () => {
+ if (state.pendingResetOnReturn) {
+ performAutoResetAfterUnlock();
+ }
+ });
+
+ document.getElementById("undoBtn").addEventListener("click", () => {
+ if (state.strokes.length > 0 && !state.answered) {
+ state.strokes.pop();
+ redrawAllStrokes();
+ updateHandwritingButtons();
+ }
+ });
+
+ document.getElementById("clearBtn").addEventListener("click", () => {
+ if (!state.answered) {
+ state.strokes = [];
+ redrawAllStrokes();
+ updateHandwritingButtons();
+ }
+ });
+
+ document.getElementById("traceToggleBtn").addEventListener("click", () => {
+ state.traceVisible = !state.traceVisible;
+ traceOverlay.classList.toggle("hidden", !state.traceVisible);
+ });
+
+ checkHandwritingBtn.addEventListener("click", () => {
+ const { item } = state.currentQuestion;
+ modelKanjiChar.textContent = item.kanji;
+ modelKanjiInfo.textContent = `読み：${item.reading} ／ ${item.strokes}画 ／ 部首：${item.radical}`;
+ modelRevealBox.classList.remove("hidden");
+ checkHandwritingBtn.classList.add("hidden");
+ selfGradeBtns.classList.remove("hidden");
+ });
+
+ document.getElementById("retryWriteBtn").addEventListener("click", () => {
+ resetHandwritingPad();
+ });
+
+ document.getElementById("confirmWriteBtn").addEventListener("click", () => {
+ if (state.answered) return;
+ state.answered = true;
+ state.correctCount += 1;
+ state.streak += 1;
+ playTone("correct");
+ renderProgress();
+
+ if (state.correctCount >= TARGET_CORRECT) {
+ showUnlockScreen();
+ } else {
+ showToast(`ナイス！あと ${TARGET_CORRECT - state.correctCount} 問`);
+ loadNextQuestion();
+ }
+ });
+
+ nextBtn.addEventListener("click", loadNextQuestion);
+ document.getElementById("restartBtn").addEventListener("click", restartChallenge);
+
+ document.getElementById("soundToggleBtn").addEventListener("click", () => {
+ state.soundOn = !state.soundOn;
+ updateSoundUI();
+ try {
+ localStorage.setItem(STORAGE_KEY, JSON.stringify({
+ shortcutName: state.shortcutName,
+ mode: state.mode,
+ soundOn: state.soundOn
+ }));
+ } catch (e) {}
+ });
+
+ function openSettings() {
+ shortcutNameInput.value = state.shortcutName;
+ gradeSelect.value = state.gradeFilter;
+ modeSelect.value = state.mode;
+ settingsModal.classList.remove("hidden");
+ }
+
+ document.getElementById("settingsBtn").addEventListener("click", openSettings);
+ document.getElementById("openSetupFromUnlockBtn").addEventListener("click", openSettings);
+ document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+ settingsModal.classList.add("hidden");
+ });
+
+ settingsModal.addEventListener("click", (e) => {
+ if (e.target === settingsModal) settingsModal.classList.add("hidden");
+ });
+
+ document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+ const nextName = shortcutNameInput.value.trim() || "漢字クリア解除";
+ const filterChanged = state.mode !== modeSelect.value || state.gradeFilter !== gradeSelect.value;
+ state.shortcutName = nextName;
+ state.gradeFilter = gradeSelect.value;
+ state.mode = modeSelect.value;
+ updateShortcutLinks();
+ try {
+ localStorage.setItem(STORAGE_KEY, JSON.stringify({
+ shortcutName: state.shortcutName,
+ gradeFilter: state.gradeFilter,
+ mode: state.mode,
+ soundOn: state.soundOn
+ }));
+ } catch (e) {}
+ settingsModal.classList.add("hidden");
+ showToast("設定を保存しました");
+ if (filterChanged && state.correctCount < TARGET_CORRECT) {
+ loadNextQuestion();
+ }
+ });
+
+ document.getElementById("resetProgressBtn").addEventListener("click", () => {
+ settingsModal.classList.add("hidden");
+ restartChallenge();
+ showToast("進捗をリセットしました");
+ });
+
+ window.addEventListener("resize", () => {
+ if (!handwritingArea.classList.contains("hidden")) {
+ resizeCanvas();
+ }
+ });
+
+ updateSoundUI();
+ updateShortcutLinks();
+ renderProgress();
+ loadNextQuestion();
+ </script>
+</body>
+</html>
