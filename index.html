@@ -56,9 +56,9 @@
  }
 
  .app-shell {
- max-width: 768px;
+ max-width: 820px;
  margin: 0 auto;
- padding: 16px;
+ padding: 10px 16px;
  min-height: 100vh;
  display: flex;
  flex-direction: column;
@@ -70,7 +70,7 @@
  align-items: center;
  justify-content: space-between;
  gap: 12px;
- margin-bottom: 16px;
+ margin-bottom: 10px;
  }
 
  .brand {
@@ -148,9 +148,9 @@
  .progress-card {
  background: rgba(255, 255, 255, 0.95);
  border: 1px solid rgba(226, 232, 240, 0.85);
- border-radius: 18px;
- padding: 14px 16px;
- margin-bottom: 16px;
+ border-radius: 16px;
+ padding: 10px 14px;
+ margin-bottom: 10px;
  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
  }
 
@@ -268,8 +268,8 @@
  }
 
  .prompt-instruction {
- margin: 0 0 12px;
- font-size: 15px;
+ margin: 0 0 8px;
+ font-size: 14px;
  font-weight: 700;
  color: #475569;
  }
@@ -277,10 +277,10 @@
  .prompt-display {
  background: var(--surface-soft);
  border: 1px solid rgba(226, 232, 240, 0.9);
- border-radius: 18px;
- padding: 20px 16px;
+ border-radius: 16px;
+ padding: 14px 16px;
  text-align: center;
- margin-bottom: 22px;
+ margin-bottom: 14px;
  }
 
  .prompt-sentence {
@@ -937,26 +937,55 @@
  100% { transform: scale(1); opacity: 1; }
  }
 
+ .hw-inline-feedback {
+ width: 100%;
+ padding: 10px 12px;
+ border-radius: 14px;
+ font-size: 12px;
+ line-height: 1.45;
+ text-align: left;
+ animation: popIn 0.2s ease-out;
+ }
+ .hw-inline-feedback.ok {
+ background: var(--emerald-light);
+ border: 1px solid #a7f3d0;
+ color: #064e3b;
+ }
+ .hw-inline-feedback.ng {
+ background: var(--rose-light);
+ border: 1px solid #fecdd3;
+ color: #881337;
+ }
+ .hw-inline-feedback-title {
+ font-weight: 800;
+ font-size: 13px;
+ margin: 0 0 2px;
+ }
+ .hw-inline-feedback-detail {
+ margin: 0;
+ }
+
  @media (min-width: 640px) {
- .app-shell { padding: 24px 16px; }
+ .app-shell { padding: 14px 16px; }
  .brand-title { font-size: 18px; }
  .sound-label { display: inline; }
  .stamp-row { gap: 8px; }
- .stamp-slot { height: 36px; font-size: 13px; }
- .card { padding: 28px; }
- .prompt-display { padding: 24px; }
- .prompt-sentence { font-size: 28px; }
- .big-kanji { font-size: 76px; }
+ .stamp-slot { height: 30px; font-size: 12px; }
+ .card { padding: 18px 24px; }
+ .prompt-display { padding: 14px 20px; }
+ .prompt-sentence { font-size: 24px; }
+ .big-kanji { font-size: 68px; }
  .choice-grid { grid-template-columns: 1fr 1fr; }
- .pad-row { flex-direction: row; align-items: center; justify-content: center; gap: 16px; }
- .hw-left-tools { flex-direction: column; align-items: stretch; min-width: 110px; }
- .canvas-box, .model-box { width: 220px; }
- .canvas-box { height: 220px; }
- .model-char { font-size: 92px; }
+ .pad-row { flex-direction: row; align-items: flex-start; justify-content: center; gap: 18px; }
+ .hw-left-tools { flex-direction: column; align-items: stretch; width: 150px; gap: 10px; }
+ .canvas-box { width: 196px; height: 196px; }
+ .model-box { width: 200px; padding: 10px; }
+ .model-char { font-size: 76px; }
+ .hw-side-col { max-width: 220px; align-items: stretch; }
  .feedback-banner { flex-direction: row; align-items: center; justify-content: space-between; }
  .next-btn { align-self: auto; }
- .unlock-card { padding: 36px; }
- .unlock-title { font-size: 30px; }
+ .unlock-card { padding: 30px; }
+ .unlock-title { font-size: 28px; }
  }
  </style>
 </head>
@@ -1024,8 +1053,20 @@
  <div id="handwritingArea" class="handwriting-area hidden">
  <div class="pad-row">
  <div class="hw-left-tools">
+ <button id="hwNextBtn" type="button" class="primary-btn hidden" style="padding:12px 10px; font-size:14px; background:#0f172a;">
+ 次の問題へ →
+ </button>
+ <button id="checkHandwritingBtn" type="button" class="primary-btn" style="padding:12px 10px; font-size:14px;">
+ 自動で採点する
+ </button>
+ <div id="selfGradeBtns" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+ <button id="confirmWriteBtn" type="button" class="btn-pass" style="padding:11px 10px; font-size:13px;">次の問題へ →</button>
+ <button id="retryWriteBtn" type="button" class="btn-retry" style="padding:10px 10px; font-size:13px;">もう一回書く</button>
+ </div>
+ <hr style="border:none; border-top:1px solid #e2e8f0; margin:2px 0; width:100%;" />
  <button id="undoBtn" type="button" class="tool-btn">↩ ひとつ戻す</button>
  <button id="clearBtn" type="button" class="tool-btn">🗑 けす</button>
+ <p id="drawHintMsg" class="draw-hint" style="margin-top:2px;">書いたら上のボタン</p>
  </div>
 
  <div class="pad-col">
@@ -1035,28 +1076,20 @@
  </div>
  <canvas id="drawCanvas"></canvas>
  </div>
- <div class="pad-tools">
+ <div class="pad-tools" style="margin-top:8px;">
  <button id="traceToggleBtn" type="button" class="tool-btn amber">👁 うすくお手本</button>
  </div>
  </div>
 
  <div class="hw-side-col">
+ <div id="hwFeedbackBox" class="hw-inline-feedback hidden">
+ <p id="hwFeedbackTitle" class="hw-inline-feedback-title"></p>
+ <p id="hwFeedbackDetail" class="hw-inline-feedback-detail"></p>
+ </div>
  <div id="modelRevealBox" class="model-box hidden">
  <span class="model-label">お手本</span>
  <div id="modelKanjiChar" class="kanji-font model-char"></div>
  <p id="modelKanjiInfo" class="model-info"></p>
- </div>
-
- <div class="hw-actions">
- <button id="checkHandwritingBtn" type="button" class="primary-btn">
- 自動で採点する
- </button>
- <p id="drawHintMsg" class="draw-hint">マスに漢字を書いてから押してね</p>
-
- <div id="selfGradeBtns" class="grade-grid hidden">
- <button id="retryWriteBtn" type="button" class="btn-retry">もう一回書く</button>
- <button id="confirmWriteBtn" type="button" class="btn-pass">次の問題へ →</button>
- </div>
  </div>
  </div>
  </div>
@@ -1612,6 +1645,11 @@
  drawCanvas.addEventListener("pointerup", finishStroke);
  drawCanvas.addEventListener("pointercancel", finishStroke);
 
+ const hwNextBtn = document.getElementById("hwNextBtn");
+ const hwFeedbackBox = document.getElementById("hwFeedbackBox");
+ const hwFeedbackTitle = document.getElementById("hwFeedbackTitle");
+ const hwFeedbackDetail = document.getElementById("hwFeedbackDetail");
+
  function resetHandwritingPad() {
  state.strokes = [];
  state.currentStroke = null;
@@ -1619,6 +1657,8 @@
  state.traceVisible = false;
  traceOverlay.classList.add("hidden");
  modelRevealBox.classList.add("hidden");
+ hwFeedbackBox.classList.add("hidden");
+ hwNextBtn.classList.add("hidden");
  checkHandwritingBtn.classList.remove("hidden");
  selfGradeBtns.classList.add("hidden");
  redrawAllStrokes();
@@ -1970,33 +2010,33 @@
  renderProgress();
  addHistoryEntry(`手書き「${item.kanji}」`, true, `自動判定OK（形の一致度 ${res.shapeScore}%／${res.strokeCount}画）`);
 
- feedbackArea.className = "feedback-banner ok";
- feedbackTitle.textContent = `⭕ せいかい！（自動判定：一致度 ${res.shapeScore}%）`;
- feedbackDetail.textContent = `「${item.kanji}」（${item.strokes}画・部首：${item.radical}）がしっかり書けました！`;
- feedbackArea.classList.remove("hidden");
+ hwFeedbackBox.className = "hw-inline-feedback ok";
+ hwFeedbackTitle.textContent = `⭕ せいかい！（一致度 ${res.shapeScore}%）`;
+ hwFeedbackDetail.textContent = `「${item.kanji}」（${item.strokes}画）がしっかり書けました！`;
+ hwFeedbackBox.classList.remove("hidden");
  checkHandwritingBtn.classList.add("hidden");
- nextBtn.textContent = state.correctCount >= TARGET_CORRECT ? "クリア画面へ →" : "次の問題へ →";
+ hwNextBtn.textContent = state.correctCount >= TARGET_CORRECT ? "クリア画面へ →" : "次の問題へ →";
+ hwNextBtn.classList.remove("hidden");
  } else {
  state.streak = 0;
  playTone("wrong");
  renderProgress();
  let reason = "お手本と形がちがうようです。";
  if (!res.bigEnough) {
- reason = "もう少しマスいっぱいに大きく書いてみよう。";
+ reason = "もう少し大きく書いてみよう。";
  } else if (res.strokeDiff > res.maxAllowedDiff) {
- reason = `画数がちがうようです（書いた数：${res.strokeCount}画 ／ お手本：${res.expectedStrokes}画）。`;
+ reason = `画数がちがうようです（${res.strokeCount}画／お手本${res.expectedStrokes}画）。`;
  }
  addHistoryEntry(`手書き「${item.kanji}」`, false, `再挑戦（一致度 ${res.shapeScore}%／${res.strokeCount}画）`);
 
- feedbackArea.className = "feedback-banner ng";
- feedbackTitle.textContent = `❌ もう一回書いてみよう（一致度 ${res.shapeScore}%）`;
- feedbackDetail.textContent = reason + " 右のお手本を見て書き直してね。";
- feedbackArea.classList.remove("hidden");
- nextBtn.classList.add("hidden");
+ hwFeedbackBox.className = "hw-inline-feedback ng";
+ hwFeedbackTitle.textContent = `❌ もう一回（一致度 ${res.shapeScore}%）`;
+ hwFeedbackDetail.textContent = reason;
+ hwFeedbackBox.classList.remove("hidden");
  checkHandwritingBtn.classList.add("hidden");
  selfGradeBtns.classList.remove("hidden");
- retryBtn.textContent = "書き直す";
- confirmBtn.textContent = "正しく書けたので次へ";
+ retryBtn.textContent = "もう一回書く";
+ confirmBtn.textContent = state.correctCount + 1 >= TARGET_CORRECT ? "合ってるのでクリア →" : "合ってるので次へ →";
  }
  });
 
@@ -2077,6 +2117,7 @@
  });
 
  nextBtn.addEventListener("click", loadNextQuestion);
+ hwNextBtn.addEventListener("click", loadNextQuestion);
  document.getElementById("restartBtn").addEventListener("click", restartChallenge);
 
  document.getElementById("soundToggleBtn").addEventListener("click", () => {
