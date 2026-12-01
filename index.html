@@ -2062,11 +2062,13 @@
  const rawFillRatio = rawInkCount / (64 * 64);
  const tooFilled = rawFillRatio >= 0.45;
 
- // Normalize user drawing into a centered 88x88 box inside 128x128
- const targetBox = 88;
- const scale = targetBox / Math.max(rawW, rawH);
- const offsetX = (size - rawW * scale) / 2 - rawMinX * scale;
- const offsetY = (size - rawH * scale) / 2 - rawMinY * scale;
+ // Normalize user drawing into a centered 86x86 box (independent X/Y fit with safe aspect cap)
+ const targetBox = 86;
+ const pad = (size - targetBox) / 2;
+ const scaleX = targetBox / Math.max(rawW, cw * 0.16);
+ const scaleY = targetBox / Math.max(rawH, ch * 0.16);
+ const normUX = (x) => pad + (x - rawMinX) * scaleX;
+ const normUY = (y) => pad + (y - rawMinY) * scaleY;
 
  const userC = document.createElement("canvas");
  userC.width = size;
@@ -2075,45 +2077,67 @@
  uCtx.lineCap = "round";
  uCtx.lineJoin = "round";
  uCtx.strokeStyle = "#000000";
- uCtx.lineWidth = 6;
+ uCtx.lineWidth = 7.5;
 
  state.strokes.forEach((pts) => {
  if (!pts || pts.length === 0) return;
  uCtx.beginPath();
- uCtx.moveTo(pts[0].x * scale + offsetX, pts[0].y * scale + offsetY);
+ uCtx.moveTo(normUX(pts[0].x), normUY(pts[0].y));
  if (pts.length === 1) {
- uCtx.lineTo(pts[0].x * scale + offsetX + 0.5, pts[0].y * scale + offsetY + 0.5);
+ uCtx.lineTo(normUX(pts[0].x) + 0.5, normUY(pts[0].y) + 0.5);
  } else {
  for (let i = 1; i < pts.length; i++) {
- uCtx.lineTo(pts[i].x * scale + offsetX, pts[i].y * scale + offsetY);
+ uCtx.lineTo(normUX(pts[i].x), normUY(pts[i].y));
  }
  }
  uCtx.stroke();
  });
 
+ // Render reference in clean Gothic/Sans and normalize its bounding box to the same 86x86 target
+ const rawRefC = document.createElement("canvas");
+ rawRefC.width = size;
+ rawRefC.height = size;
+ const rrCtx = rawRefC.getContext("2d");
+ rrCtx.fillStyle = "#000000";
+ rrCtx.textAlign = "center";
+ rrCtx.textBaseline = "middle";
+ rrCtx.font = "600 94px 'Hiragino Sans', 'Yu Gothic', sans-serif";
+ rrCtx.fillText(kanji, size / 2, size / 2 + 2);
+
+ const rrData = rrCtx.getImageData(0, 0, size, size).data;
+ let rMinX = size, rMaxX = 0, rMinY = size, rMaxY = 0;
+ for (let y = 0; y < size; y++) {
+ for (let x = 0; x < size; x++) {
+ if (rrData[(y * size + x) * 4 + 3] > 40) {
+ if (x < rMinX) rMinX = x;
+ if (x > rMaxX) rMaxX = x;
+ if (y < rMinY) rMinY = y;
+ if (y > rMaxY) rMaxY = y;
+ }
+ }
+ }
+ const rW = Math.max(1, rMaxX - rMinX + 1);
+ const rH = Math.max(1, rMaxY - rMinY + 1);
+
  const refC = document.createElement("canvas");
  refC.width = size;
  refC.height = size;
  const rCtx = refC.getContext("2d");
- rCtx.fillStyle = "#000000";
- rCtx.textAlign = "center";
- rCtx.textBaseline = "middle";
- rCtx.font = "92px 'Hiragino Mincho ProN', 'Yu Mincho', 'Hiragino Sans', serif";
- rCtx.fillText(kanji, size / 2, size / 2 + 4);
+ rCtx.drawImage(rawRefC, rMinX, rMinY, rW, rH, pad, pad, targetBox, targetBox);
 
- // Generous tolerance radius (7px blur) for natural child handwriting
+ // Balanced tolerance radius (4px blur) for natural handwriting while rejecting wrong characters
  const refBlurC = document.createElement("canvas");
  refBlurC.width = size;
  refBlurC.height = size;
  const rbCtx = refBlurC.getContext("2d");
- rbCtx.filter = "blur(2.5px)";
+ rbCtx.filter = "blur(4px)";
  rbCtx.drawImage(refC, 0, 0);
 
  const userBlurC = document.createElement("canvas");
  userBlurC.width = size;
  userBlurC.height = size;
  const ubCtx = userBlurC.getContext("2d");
- ubCtx.filter = "blur(2.5px)";
+ ubCtx.filter = "blur(4px)";
  ubCtx.drawImage(userC, 0, 0);
 
  const uData = uCtx.getImageData(0, 0, size, size).data;
@@ -2125,13 +2149,13 @@
  for (let i = 3; i < uData.length; i += 4) {
  const uA = uData[i];
  const rA = rData[i];
- if (uA > 50) {
+ if (uA > 45) {
  userInk++;
- if (rbData[i] > 65) userOnRef++;
+ if (rbData[i] > 42) userOnRef++;
  }
- if (rA > 50) {
+ if (rA > 45) {
  refInk++;
- if (ubData[i] > 65) refCovered++;
+ if (ubData[i] > 42) refCovered++;
  }
  }
 
