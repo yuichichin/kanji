@@ -441,6 +441,13 @@
  color: rgba(203, 213, 225, 0.78);
  }
 
+ .canvas-box, .pad-col, #drawCanvas {
+ -webkit-user-select: none;
+ user-select: none;
+ -webkit-touch-callout: none;
+ -webkit-tap-highlight-color: transparent;
+ }
+
  #drawCanvas {
  position: relative;
  z-index: 10;
@@ -1025,7 +1032,10 @@
  <span class="progress-text" id="progressText">0 / 10 問クリア</span>
  <span class="remaining-pill" id="remainingText">あと 10 問</span>
  </div>
+ <div style="display:flex; align-items:center; gap:10px;">
+ <span class="remaining-pill" id="wrongCountText" style="background:#fff1f2; color:#be123c;">まちがい: 0 / 5</span>
  <span class="streak-text" id="streakText">連続正解: 0</span>
+ </div>
  </div>
  <div id="stampRow" class="stamp-row"></div>
  </section>
@@ -1038,6 +1048,15 @@
  <div class="badge-row">
  <span id="questionBadge" class="mode-badge badge-reading">📖 読みの4択クイズ</span>
  <span id="questionMeta" class="meta-text">小学6年生 配当漢字</span>
+ </div>
+
+ <!-- Feedback Banner & Next Button (Top above question so never cut off) -->
+ <div id="feedbackArea" class="feedback-banner hidden" style="margin-top:0; margin-bottom:10px;">
+ <div>
+ <p id="feedbackTitle" class="feedback-title"></p>
+ <p id="feedbackDetail" class="feedback-detail"></p>
+ </div>
+ <button id="nextBtn" type="button" class="next-btn">次の問題へ →</button>
  </div>
 
  <div class="prompt-container">
@@ -1095,14 +1114,7 @@
  </div>
  </div>
 
- <!-- Feedback Banner & Next Button -->
- <div id="feedbackArea" class="feedback-banner hidden">
- <div>
- <p id="feedbackTitle" class="feedback-title"></p>
- <p id="feedbackDetail" class="feedback-detail"></p>
- </div>
- <button id="nextBtn" type="button" class="next-btn">次の問題へ →</button>
- </div>
+
  </div>
 
  <!-- Unlock Complete Screen -->
@@ -1216,11 +1228,13 @@
  const VOCAB_BANK = [{"category": "四字熟語", "grade": 4, "prompt": "「ひとつの行動で、ふたつのよいこと（利益）を得ること」を表す四字熟語は？", "answer": "一石二鳥", "distractors": ["十人十色", "以心伝心", "一期一会"], "note": "いっせきにちょう：一つの石を投げて二羽の鳥を落とすことから。"}, {"category": "四字熟語", "grade": 4, "prompt": "「人それぞれ好みや考え方がちがうこと」を表す四字熟語は？", "answer": "十人十色", "distractors": ["一石二鳥", "異口同音", "四面楚歌"], "note": "じゅうにんといろ：10人いれば10通りの色があるように、みんなちがうこと。"}, {"category": "四字熟語", "grade": 4, "prompt": "「言葉に出さなくても気持ちが通じ合うこと」を表す四字熟語は？", "answer": "以心伝心", "distractors": ["一心不乱", "自問自答", "一問一答"], "note": "いしんでんしん：心から心へと伝えること。"}, {"category": "四字熟語", "grade": 4, "prompt": "「一生に一度の出会いを大切にすること」を表す四字熟語は？", "answer": "一期一会", "distractors": ["一日千秋", "一石二鳥", "一長一短"], "note": "いちごいちえ：茶道の心得から生まれた言葉。"}, {"category": "四字熟語", "grade": 5, "prompt": "「どうするべきか判断に迷い、見通しが立たない状態」を表す四字熟語は？", "answer": "五里霧中", "distractors": ["暗中模索", "右往左往", "半信半疑"], "note": "ごりむちゅう：五里も先まで深い霧が立ちこめている様子から。"}, {"category": "四字熟語", "grade": 5, "prompt": "「日ごと月ごとにどんどん進歩すること」を表す四字熟語は？", "answer": "日進月歩", "distractors": ["雨天順延", "起死回生", "前途洋々"], "note": "にっしんげっぽ：絶えず進歩し続けること。"}, {"category": "四字熟語", "grade": 5, "prompt": "「その場の状況に合わせて適切な判断や行動をとること」を表す四字熟語は？", "answer": "臨機応変", "distractors": ["油断大敵", "自画自賛", "試行錯誤"], "note": "りんきおうへん：変化に応じて最善を尽くすこと。"}, {"category": "四字熟語", "grade": 5, "prompt": "「自分のした行いの結果が、自分自身にもどってくること」を表す四字熟語は？", "answer": "自業自得", "distractors": ["自画自賛", "弱肉強食", "因果応報"], "note": "じごうじとく：悪い行いへの報いを自分で受ける際によく使われます。"}, {"category": "四字熟語", "grade": 5, "prompt": "「ひとつのことに集中して、ほかのことを考えない様子」を表す四字熟語は？", "answer": "一心不乱", "distractors": ["意気揚々", "半信半疑", "五里霧中"], "note": "いっしんふらん：心が乱れず、集中している様子。"}, {"category": "四字熟語", "grade": 5, "prompt": "「すぐれた点もあれば、劣っている点もあること」を表す四字熟語は？", "answer": "一長一短", "distractors": ["一喜一憂", "一石二鳥", "一朝一夕"], "note": "いっちょういったん：長所と短所の両方があること。"}, {"category": "四字熟語", "grade": 6, "prompt": "「短い時間では成しとげられないこと（非常に短い期間）」を表す四字熟語は？", "answer": "一朝一夕", "distractors": ["一期一会", "一日千秋", "一石二鳥"], "note": "いっちょういっせき：「一朝一夕にはできない」のように使います。"}, {"category": "四字熟語", "grade": 6, "prompt": "「自信に満ちて、得意げで元気な様子」を表す四字熟語は？", "answer": "意気揚々", "distractors": ["意気消沈", "優柔不断", "言語道断"], "note": "いきようよう：反対に元気をなくすことは「意気消沈」といいます。"}, {"category": "四字熟語", "grade": 6, "prompt": "「たくさんの人が同じことを口をそろえて言うこと」を表す四字熟語は？", "answer": "異口同音", "distractors": ["十人十色", "三寒四温", "支離滅裂"], "note": "いくどうおん：全員の意見が一致する様子。"}, {"category": "四字熟語", "grade": 6, "prompt": "「自分のしたことを自分でほめること」を表す四字熟語は？", "answer": "自画自賛", "distractors": ["自問自答", "自業自得", "大言壮語"], "note": "じがじさん：自分で描いた絵を自分でほめることから。"}, {"category": "四字熟語", "grade": 6, "prompt": "「よいことと悪いことが変わりやすく、予測できないこと」を表す四字熟語は？", "answer": "一喜一憂", "distractors": ["一長一短", "一挙両得", "一問一答"], "note": "いっきいちゆう：ちょっとしたことで喜んだり心配したりすること。"}, {"category": "四字熟語", "grade": 6, "prompt": "「少しの油断が大きな失敗につながること」を表す四字熟語は？", "answer": "油断大敵", "distractors": ["危機一髪", "起死回生", "百発百中"], "note": "ゆだんたいてき：気をゆるめないように戒める言葉。"}, {"category": "四字熟語", "grade": 6, "prompt": "「あわてふためいて、あちこち動き回ること」を表す四字熟語は？", "answer": "右往左往", "distractors": ["東奔西走", "五里霧中", "危機一髪"], "note": "うおうさおう：混乱して落ち着かない様子。"}, {"category": "四字熟語", "grade": 6, "prompt": "「何度も試して失敗をくり返しながら、よりよい方法を見つけること」を表す四字熟語は？", "answer": "試行錯誤", "distractors": ["有言実行", "優柔不断", "支離滅裂"], "note": "※注意：ここでは『試して失敗しながらやり方を見つけること』は試行錯誤。この問題は『試しながらよりよい方法を見つけること』と修正しよう"}, {"category": "ことわざ", "grade": 4, "prompt": "「どんなにじょうずな人でも、ときには失敗すること」を表すことわざは？", "answer": "猿も木から落ちる", "distractors": ["石の上にも三年", "犬も歩けば棒に当たる", "花より団子"], "note": "「弘法にも筆の誤り」「河童の川流れ」も同じ意味です。"}, {"category": "ことわざ", "grade": 4, "prompt": "「つらいことでも辛抱して続ければ、やがて成功すること」を表すことわざは？", "answer": "石の上にも三年", "distractors": ["急がば回れ", "二兎を追う者は一兎をも得ず", "早起きは三文の徳"], "note": "冷たい石でも3年座り続ければ温まることから。"}, {"category": "ことわざ", "grade": 4, "prompt": "「見た目や風流さより、実際に役に立つものを選ぶこと」を表すことわざは？", "answer": "花より団子", "distractors": ["灯台下暗し", "好きこそ物の上手なれ", "ちりも積もれば山となる"], "note": "桜の花を見るより、おいしい団子を食べる方がよいことから。"}, {"category": "ことわざ", "grade": 4, "prompt": "「小さなことでもコツコツ続ければ、大きな成果になること」を表すことわざは？", "answer": "ちりも積もれば山となる", "distractors": ["覆水盆に返らず", "渡りに船", "井の中の蛙大海を知らず"], "note": "毎日の少しの努力が大切だという意味です。"}, {"category": "ことわざ", "grade": 4, "prompt": "「早く達成しようとして近道をするより、確実な方法をとる方が早い」ということわざは？", "answer": "急がば回れ", "distractors": ["時は金なり", "笑う門には福来る", "鉄は熱いうちに打て"], "note": "近道の危険を避けて、安全な道を通る方が結果的に早いこと。"}, {"category": "ことわざ", "grade": 4, "prompt": "「少しでも早い時間に行動すると、よいことがある」を表すことわざは？", "answer": "早起きは三文の徳", "distractors": ["善は急げ", "転ばぬ先の杖", "寝耳に水"], "note": "朝早く起きれば健康や仕事で得をすること。"}, {"category": "ことわざ", "grade": 5, "prompt": "「狭い世界しか知らず、広い世界があることに気づかないこと」を表すことわざは？", "answer": "井の中の蛙大海を知らず", "distractors": ["能ある鷹は爪を隠す", "蛙の子は蛙", "馬の耳に念仏"], "note": "いのなかのかわずたいかいをしらず：自分の知識だけで判断してはいけないという戒め。"}, {"category": "ことわざ", "grade": 5, "prompt": "「本当に実力のある人は、むやみに自慢したり見せびらかしたりしない」ということわざは？", "answer": "能ある鷹は爪を隠す", "distractors": ["虎の威を借る狐", "豚に真珠", "出る杭は打たれる"], "note": "のうあるたかはつめをかくす。"}, {"category": "ことわざ", "grade": 5, "prompt": "「身近なことほど、かえって気づきにくいこと」を表すことわざは？", "answer": "灯台下暗し", "distractors": ["明日は明日の風が吹く", "焼け石に水", "論より証拠"], "note": "とうだいもとくらし：ろうそく立て（灯台）は遠くを照らすが、自分の真下は暗いことから。"}, {"category": "ことわざ", "grade": 5, "prompt": "「失敗しないように、あらかじめしっかり準備しておくこと」を表すことわざは？", "answer": "転ばぬ先の杖", "distractors": ["後の祭り", "泣きっ面に蜂", "二階から目薬"], "note": "ころばぬさきのつえ：事前の備えが大切だという意味。"}, {"category": "ことわざ", "grade": 5, "prompt": "「価値がわからない人に、貴重なものを与えてもむだであること」を表すことわざは？", "answer": "豚に真珠", "distractors": ["馬の耳に念仏", "魚心あれば水心", "飼い犬に手を噛まれる"], "note": "ぶたにしんじゅ：価値がわからない人には貴重なものも役に立たないこと。"}, {"category": "ことわざ", "grade": 5, "prompt": "「どれほど努力して身につけた力も、若いうちに鍛えるべきだ」ということわざは？", "answer": "鉄は熱いうちに打て", "distractors": ["備えあれば憂いなし", "情けは人の為ならず", "住めば都"], "note": "熱いうちなら形を変えやすいことから、成長が早い時期に学ぶ大切さを表します。"}, {"category": "ことわざ", "grade": 6, "prompt": "「他人の力や権威を借りて、いばること」を表すことわざは？", "answer": "虎の威を借る狐", "distractors": ["鴨が葱を背負ってくる", "鳶が鷹を生む", "鶴の一声"], "note": "とらのいをかるきつね。"}, {"category": "ことわざ", "grade": 6, "prompt": "「一度やってしまったことは、二度と元の状態にはもどらないこと」を表すことわざは？", "answer": "覆水盆に返らず", "distractors": ["後悔先に立たず", "一寸先は闇", "画竜点睛"], "note": "ふくすいぼんにかえらず：こぼれた水は盆にもどらないことから。"}, {"category": "ことわざ", "grade": 6, "prompt": "「人に親切にすると、めぐりめぐって自分のためになること」を表すことわざは？", "answer": "情けは人の為ならず", "distractors": ["かわいい子には旅をさせよ", "良薬は口に苦し", "人は見かけによらぬもの"], "note": "※「人のためにならない」ではなく「自分のためになって返ってくる」という意味です。"}, {"category": "ことわざ", "grade": 6, "prompt": "「思いがけないときに突然おどろくような知らせが来ること」を表すことわざは？", "answer": "寝耳に水", "distractors": ["蛙の面に水", "藪から棒", "焼け石に水"], "note": "ねみみにみず：眠っているときに突然水をかけられたように、思いがけずおどろくこと。"}, {"category": "ことわざ", "grade": 6, "prompt": "「議論するよりも、はっきりした事実を見せるほうが説得力がある」ということわざは？", "answer": "論より証拠", "distractors": ["百聞は一見に如かず", "聞くは一時の恥", "言わぬが花"], "note": "ろんよりしょうこ。"}, {"category": "ことわざ", "grade": 6, "prompt": "「どんなことでも、好きであれば自然と上達すること」を表すことわざは？", "answer": "好きこそ物の上手なれ", "distractors": ["習うより慣れよ", "継続は力なり", "案ずるより産むが易し"], "note": "すきこそもののじょうずなれ。"}, {"category": "慣用句", "grade": 4, "prompt": "「とてもびっくりして、言葉が出ない様子」を表す慣用句は？", "answer": "目を丸くする", "distractors": ["目が高い", "目を細める", "目を通す"], "note": "おどろいて目を大きく見開くことから。"}, {"category": "慣用句", "grade": 4, "prompt": "「うれしくてニコニコしている様子」を表す慣用句は？", "answer": "目を細める", "distractors": ["目を回す", "目をつぶる", "目に余る"], "note": "かわいいものを見て喜ぶときなどに使います。"}, {"category": "慣用句", "grade": 4, "prompt": "「ほかのことを考えず、ひとつのことに夢中になること」を表す慣用句は？", "answer": "頭がいっぱい", "distractors": ["頭が固い", "頭をひねる", "頭を下げる"], "note": "ほかのことが考えられないほど夢中な状態。"}, {"category": "慣用句", "grade": 4, "prompt": "「よく考えて工夫すること（悩んで考えること）」を表す慣用句は？", "answer": "頭をひねる", "distractors": ["頭を打つ", "頭を冷やす", "頭が上がらない"], "note": "むずかしい問題を前にして首をかしげて考える様子から。"}, {"category": "慣用句", "grade": 4, "prompt": "「人の秘密などをうっかり話してしまうこと」を表す慣用句は？", "answer": "口が軽い", "distractors": ["口が重い", "口が堅い", "口がすべる"], "note": "秘密を守れずすぐしゃべってしまうこと。反対は「口が堅い」です。"}, {"category": "慣用句", "grade": 5, "prompt": "「人のよいところや価値を見抜く力があること」を表す慣用句は？", "answer": "目が高い", "distractors": ["目が肥える", "目が回る", "目が離せない"], "note": "めがたかい：すぐれたものを見分ける力があること。"}, {"category": "慣用句", "grade": 5, "prompt": "「少しの失敗や欠点を見のがして許してあげること」を表す慣用句は？", "answer": "目をつぶる", "distractors": ["目を見張る", "目をつける", "目を疑う"], "note": "見て見ぬふりをして許すこと。"}, {"category": "慣用句", "grade": 5, "prompt": "「とてもいそがしくて、休むひまもない様子」を表す慣用句は？", "answer": "目が回る", "distractors": ["目を光らせる", "目を奪われる", "目に浮かぶ"], "note": "「目が回るほどいそがしい」のように使います。"}, {"category": "慣用句", "grade": 5, "prompt": "「うわさや話を聞いて、おどろきや疑いをもつ（耳を傾ける）」慣用句で『あきれ果てて聞けない』ではなく『話を聞いておどろく』のは？", "answer": "耳を疑う", "distractors": ["耳が痛い", "耳を貸す", "耳にタコができる"], "note": "信じられないようなことを聞いておどろくこと。"}, {"category": "慣用句", "grade": 5, "prompt": "「同じことを何度も聞かされてうんざりすること」を表す慣用句は？", "answer": "耳にタコができる", "distractors": ["耳が早い", "耳をすます", "耳にはさむ"], "note": "注意や小言をくり返し言われるときなどに使います。"}, {"category": "慣用句", "grade": 5, "prompt": "「自分の欠点をつかれて聞くのがつらいこと」を表す慣用句は？", "answer": "耳が痛い", "distractors": ["耳が遠い", "耳を傾ける", "耳をそろえる"], "note": "図星をさされて気まずい気持ちになること。"}, {"category": "慣用句", "grade": 6, "prompt": "「相手の勢いに負けて、言いたいことが言えない状態」を表す慣用句は？", "answer": "頭が上がらない", "distractors": ["頭が切れる", "頭を抱える", "頭を悩ます"], "note": "お世話になった人や立場が上の人に対して、遠慮して強く言えないときにも使います。"}, {"category": "慣用句", "grade": 6, "prompt": "「自分の力ではどうにもならず、あきらめてお手上げになること」を表す慣用句は？", "answer": "さじを投げる", "distractors": ["手も足も出ない", "腕によりをかける", "肩を落とす"], "note": "医者が薬を調合する「さじ」を投げて治療をあきらめることから。"}, {"category": "慣用句", "grade": 6, "prompt": "「大勢の人が集まって、わくわくして待ち望むこと」を表す慣用句は？", "answer": "首を長くする", "distractors": ["首をかしげる", "首をひねる", "首を縦に振る"], "note": "楽しみにして待ちわびる様子。"}, {"category": "慣用句", "grade": 6, "prompt": "「相手の頼みや提案に賛成・承知すること」を表す慣用句は？", "answer": "首を縦に振る", "distractors": ["首を横に振る", "首をすくめる", "首を突っ込む"], "note": "うなずく動作から。反対に断ることは「首を横に振る」といいます。"}, {"category": "慣用句", "grade": 6, "prompt": "「おどろいたり感激したりして、思わず声をあげる（ため息が出るほど感心する）」のは？", "answer": "舌を巻く", "distractors": ["舌を噛む", "舌が回る", "二枚舌を使う"], "note": "したをまく：相手のすごさに感心しておどろくこと。"}, {"category": "慣用句", "grade": 6, "prompt": "「大事なところで、うっかり失敗してしまうこと」を表す慣用句は？", "answer": "みそをつける", "distractors": ["油を売る", "花を持たせる", "水に流す"], "note": "面目を失うような失敗をすること。"}, {"category": "慣用句", "grade": 6, "prompt": "「過去の争いや失敗をなかったことにして許し合うこと」を表す慣用句は？", "answer": "水に流す", "distractors": ["水と油", "水をさす", "水をあける"], "note": "過去のわだかまりをさっぱり忘れること。"}, {"category": "対義語", "grade": 4, "prompt": "「開始」の反対の意味の言葉（対義語）は？", "answer": "終了", "distractors": ["出発", "継続", "延長"], "note": "開始（はじめる）⇔ 終了（おわる）。"}, {"category": "対義語", "grade": 4, "prompt": "「成功」の反対の意味の言葉（対義語）は？", "answer": "失敗", "distractors": ["完成", "勝利", "達成"], "note": "成功 ⇔ 失敗。"}, {"category": "対義語", "grade": 4, "prompt": "「賛成」の反対の意味の言葉（対義語）は？", "answer": "反対", "distractors": ["協力", "納得", "承諾"], "note": "賛成 ⇔ 反対。"}, {"category": "対義語", "grade": 5, "prompt": "「増加」の反対の意味の言葉（対義語）は？", "answer": "減少", "distractors": ["拡大", "発展", "補充"], "note": "増加（ふえる）⇔ 減少（へる）。"}, {"category": "対義語", "grade": 5, "prompt": "「輸出」の反対の意味の言葉（対義語）は？", "answer": "輸入", "distractors": ["運送", "移動", "貿易"], "note": "輸出（外国へ送る）⇔ 輸入（外国から取り入れる）。"}, {"category": "対義語", "grade": 5, "prompt": "「原因」の反対の意味の言葉（対義語）は？", "answer": "結果", "distractors": ["理由", "過程", "目的"], "note": "原因（もと）⇔ 結果（あらわれたこと）。"}, {"category": "対義語", "grade": 6, "prompt": "「抽象」の反対の意味の言葉（対義語）は？", "answer": "具体", "distractors": ["理論", "想像", "仮想"], "note": "抽象（ぼんやり全体をとらえる）⇔ 具体（はっきりした形がある）。"}, {"category": "対義語", "grade": 6, "prompt": "「消費」の反対の意味の言葉（対義語）は？", "answer": "生産", "distractors": ["使用", "販売", "浪費"], "note": "消費（つかう）⇔ 生産（つくりだす）。"}, {"category": "対義語", "grade": 6, "prompt": "「縮小」の反対の意味の言葉（対義語）は？", "answer": "拡大", "distractors": ["短縮", "減少", "圧縮"], "note": "縮小（ちいさくする）⇔ 拡大（おおきくする）。"}, {"category": "類義語", "grade": 5, "prompt": "「協力」と意味が近い言葉（類義語）は？", "answer": "援助", "distractors": ["対立", "競争", "妨害"], "note": "力を合わせて助けるという意味で近い言葉です。"}, {"category": "類義語", "grade": 6, "prompt": "「詳細（しょうさい）」と意味が近い言葉（類義語）は？", "answer": "精密", "distractors": ["簡潔", "省略", "大まか"], "note": "細かくくわしいという意味で近い言葉です。"}, {"category": "同音異義語", "grade": 5, "prompt": "「新しい【きかい】を手に入れる（チャンス）」の【きかい】にあてはまる漢字は？", "answer": "機会", "distractors": ["機械", "奇怪", "棋界"], "note": "チャンス＝「機会」、動く装置＝「機械」、あやしくふしぎ＝「奇怪」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「決定に対して【いぎ】を申し立てる」の【いぎ】にあてはまる漢字は？", "answer": "異議", "distractors": ["意義", "威儀", "移義"], "note": "反対の意見＝「異議」、価値や意味＝「意義」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「相手と条件について【こうしょう】する」の【こうしょう】にあてはまる漢字は？", "answer": "交渉", "distractors": ["高尚", "考証", "公称"], "note": "話し合って決めようとすること＝「交渉」、品格が高いこと＝「高尚」。"}, {"category": "同音異義語", "grade": 5, "prompt": "「川の水をせき止めるため、工事の【しこう】を始める」の【しこう】は？", "answer": "施工", "distractors": ["思考", "志向", "試行"], "note": "工事を行うこと＝「施工（せこう／しこう）」、考えること＝「思考」、試してみること＝「試行」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「問題の解決を【はか】る（実現しようと計画する）」の【はか】るは？", "answer": "図る", "distractors": ["測る", "量る", "計る"], "note": "計画する＝「図る」、長さ・深さ＝「測る」、重さ・かさ＝「量る」、時間・数＝「計る」。"}, {"category": "同音異義語", "grade": 5, "prompt": "「体重計で重さを【はか】る」の【はか】るにあてはまる漢字は？", "answer": "量る", "distractors": ["測る", "計る", "図る"], "note": "重さや体積（かさ）は「量る」、身長や距離は「測る」、時間や気温は「計る」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「国を【おさ】める（政治をしてまとめる）」の【おさ】めるは？", "answer": "治める", "distractors": ["修める", "納める", "収める"], "note": "国や水害をしずめる＝「治める」、学業を身につける＝「修める」、税や品を差し出す＝「納める」、しまう＝「収める」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「税金を期日までに【おさ】める」の【おさ】めるは？", "answer": "納める", "distractors": ["収める", "治める", "修める"], "note": "お金や品をきちんとお渡しする＝「納める」、成功や成果を得る・しまう＝「収める」。"}, {"category": "同音異義語", "grade": 5, "prompt": "「大声を出して【いがい】な結果におどろく」の【いがい】は？", "answer": "意外", "distractors": ["以外", "遺骸", "移外"], "note": "思いのほか・予想外＝「意外」、それを取りのぞいた残り＝「以外」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「事件の真相を【ついきゅう】する（問いただして調べる）」の【ついきゅう】は？", "answer": "追及", "distractors": ["追求", "追究", "追給"], "note": "責任や真相を問い詰める＝「追及」、理想や幸福を求める＝「追求」、学問や真理を深く調べる＝「追究」。"}, {"category": "同音異義語", "grade": 6, "prompt": "「友だちの意見に【どうい】する（同じ考えに賛成する）」の【どうい】は？", "answer": "同意", "distractors": ["同位", "導意", "動意"], "note": "同じ意見・賛成＝「同意」、同じ順位＝「同位」。"}, {"category": "同音異義語", "grade": 5, "prompt": "「自分の【きょうぐう】をふり返る」の【きょうぐう】にあてはまる漢字は？", "answer": "境遇", "distractors": ["強遇", "供遇", "協遇"], "note": "きょうぐう（その人の置かれた立場や環境）＝「境遇」。"}, {"category": "接続詞", "grade": 5, "prompt": "「雨が降ってきた。（　　）、運動会は延期になった。」の（　　）に入る適切な接続詞は？", "answer": "したがって", "distractors": ["ところが", "なぜなら", "それとも"], "note": "前のことが原因で、後ろの結果になる「順接」なので「したがって」が入ります。"}, {"category": "接続詞", "grade": 5, "prompt": "「一生懸命練習した。（　　）、本番では力を出し切れなかった。」に入る接続詞は？", "answer": "しかし", "distractors": ["だから", "つまり", "しかも"], "note": "前の内容から予想されることと反対の結果が続く「逆接」なので「しかし」が入ります。"}, {"category": "接続詞", "grade": 6, "prompt": "「彼は毎日早起きしている。（　　）、朝の空気が好きだからだ。」に入る接続詞は？", "answer": "なぜなら", "distractors": ["それで", "けれども", "ならびに"], "note": "後ろに理由や原因の説明が続くので「なぜなら」が入ります。"}, {"category": "接続詞", "grade": 6, "prompt": "「要するに、準備が不足していたのだ。」の『要するに』と同じ働きの接続詞は？", "answer": "つまり", "distractors": ["ちなみに", "ところが", "そのうえ"], "note": "前の内容を短くまとめ直す「言い換え・まとめ」の接続詞は「つまり」です。"}, {"category": "接続詞", "grade": 5, "prompt": "「明日は晴れるだろう。（　　）、傘は持っていった方が安心だ。」に入る接続詞は？", "answer": "それでも", "distractors": ["そのため", "すなわち", "あるいは"], "note": "「晴れるだろう」という前提を認めつつ反対の行動をとるので「それでも」が入ります。"}, {"category": "接続詞", "grade": 6, "prompt": "「この本は内容がおもしろい。（　　）、絵も美しい。」に入る接続詞は？", "answer": "そのうえ", "distractors": ["ただし", "ところが", "なぜなら"], "note": "前の事柄にさらに付け加える「添加」の接続詞は「そのうえ」です。"}, {"category": "熟語の構成", "grade": 5, "prompt": "「岩石」や「温暖」のように、似た意味の漢字が並んだ熟語はどれ？", "answer": "道路", "distractors": ["売買", "登山", "高速"], "note": "「道」と「路」は似た意味。「売買」は反対の意味、「登山」は山に登る、「高速」は上の字が下の字を修飾。"}, {"category": "熟語の構成", "grade": 5, "prompt": "「天地」や「善悪」のように、反対の意味の漢字が並んだ熟語はどれ？", "answer": "前後", "distractors": ["森林", "読書", "地震"], "note": "「前」と「後」は反対の意味。「森林」は似た意味、「読書」は書を読む、「地震」は地が震える。"}, {"category": "熟語の構成", "grade": 6, "prompt": "「登山（山に登る）」や「読書（書を読む）」と同じ構成の熟語はどれ？", "answer": "着席", "distractors": ["寒冷", "左右", "頭痛"], "note": "「着席」＝席に着く（下の字が目的語）。「寒冷」は似た意味、「左右」は反対、「頭痛」は頭が痛む。"}, {"category": "熟語の構成", "grade": 6, "prompt": "「日没（日が没する）」や「地震（地が震える）」と同じ『主語＋述語』の熟語はどれ？", "answer": "頭痛", "distractors": ["作曲", "深夜", "明暗"], "note": "「頭痛」＝頭が痛む（主語＋述語）。「作曲」は曲を作る、「深夜」は深い夜（修飾）、「明暗」は反対。"}, {"category": "熟語の構成", "grade": 6, "prompt": "「早朝（早い朝）」や「高層（高い層）」と同じ『上の字が下の字を修飾する』熟語はどれ？", "answer": "新車", "distractors": ["前後", "乗車", "雷鳴"], "note": "「新車」＝新しい車（修飾）。「前後」は反対、「乗車」は車に乗る、「雷鳴」は雷が鳴る。"}, {"category": "熟語の構成", "grade": 6, "prompt": "「非常」「無人」「不潔」のように、上の字が下の字の意味を打ち消す熟語はどれ？", "answer": "未完", "distractors": ["大木", "作文", "姉妹"], "note": "「未」はまだ〜ないという意味の打ち消しの漢字です。"}, {"category": "故事成語", "grade": 6, "prompt": "「つじつまが合わず、言っていることや行いがくいちがうこと」を表す故事成語は？", "answer": "矛盾", "distractors": ["推敲", "杞憂", "蛇足"], "note": "むじゅん：どんな盾も突き通す矛と、どんな矛も防ぐ盾を売っていた商人の故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「文章や詩をよりよいものにするため、何度も練り直すこと」を表す故事成語は？", "answer": "推敲", "distractors": ["矛盾", "登竜門", "白眉"], "note": "すいこう：「門を押す」か「門をたたく（敲く）」か迷った詩人の故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「しなくてもよい心配、取り越し苦労をすること」を表す故事成語は？", "answer": "杞憂", "distractors": ["蛇足", "漁夫の利", "完璧"], "note": "きゆう：杞の国の人が「天が落ちてきたらどうしよう」と心配した故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「二人が争っているすきに、第三者が横から利益を横取りすること」を表す故事成語は？", "answer": "漁夫の利", "distractors": ["五十歩百歩", "朝三暮四", "四面楚歌"], "note": "ぎょふのり：シギとハマグリが争っている間に漁師が両方捕まえた故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「程度に少しの差はあっても、本質的にはほとんど同じであること」を表す故事成語は？", "answer": "五十歩百歩", "distractors": ["画竜点睛", "温故知新", "背水の陣"], "note": "ごじっぽひゃっぽ：戦場で50歩逃げた者が100歩逃げた者を笑った故事から。"}, {"category": "故事成語", "grade": 6, "prompt": "「付け加える必要のない、余計なもの・むだなこと」を表す故事成語は？", "answer": "蛇足", "distractors": ["推敲", "杞憂", "破竹の勢い"], "note": "だそく：蛇の絵を早く描いたのに、余計な足を描き足して負けた故事から。"}, {"category": "四字熟語", "grade": 6, "prompt": "「仲間どうしで励まし合い、学び合って実力を高めること」を表す四字熟語は？", "answer": "切磋琢磨", "distractors": ["臥薪嘗胆", "四面楚歌", "本末転倒"], "note": "せっさたくま：玉や石を切ったりみがいたりして美しく仕上げることから。"}, {"category": "四字熟語", "grade": 6, "prompt": "「大事なことと些細なことを取り違えて、順序が逆になること」を表す四字熟語は？", "answer": "本末転倒", "distractors": ["因果応報", "意気消沈", "優柔不断"], "note": "ほんまつてんとう：根本（本）と枝先（末）がひっくり返ること。"}, {"category": "四字熟語", "grade": 6, "prompt": "「まわりがすべて敵ばかりで、助けがまったくない孤立した状態」を表す四字熟語は？", "answer": "四面楚歌", "distractors": ["五里霧中", "危機一髪", "孤立無援"], "note": "しめんそか：項羽が囲まれた際、周囲から故郷の楚の歌が聞こえてきた故事から。"}, {"category": "四字熟語", "grade": 6, "prompt": "「昔のことをよく調べて、そこから新しい知識や考えを見つけ出すこと」を表す四字熟語は？", "answer": "温故知新", "distractors": ["日進月歩", "試行錯誤", "公明正大"], "note": "おんこちしん：孔子の『論語』に由来する四字熟語。"}, {"category": "慣用句", "grade": 6, "prompt": "「相手を言いくるめようとして、つじつまの合わないごまかしや嘘をつくこと」を何という？", "answer": "二枚舌を使う", "distractors": ["舌を巻く", "舌の根も乾かぬうちに", "猫の手も借りたい"], "note": "その場によってちがうことを言う人に対して使います。"}, {"category": "慣用句", "grade": 6, "prompt": "「自分の利益や都合を優先して、理屈に合わないことを強引に押し通すこと」を何という？", "answer": "我田引水", "distractors": ["自画自賛", "針小棒大", "単刀直入"], "note": "がでんいんすい：自分の田んぼにばかり水を引くことから。"}, {"category": "慣用句", "grade": 6, "prompt": "「小さなことを大げさに言いふらすこと」を表す四字熟語は？", "answer": "針小棒大", "distractors": ["我田引水", "言語道断", "半信半疑"], "note": "しんしょうぼうだい：針ほど小さいことを棒ほど大きいと言うことから。"}, {"category": "ことわざ", "grade": 6, "prompt": "「どんなにすぐれたものにも、少しの欠点はあるものだ」を表すことわざは？", "answer": "玉に瑕", "distractors": ["鬼に金棒", "花に嵐", "月に叢雲"], "note": "たまにきず：美しい宝石（玉）に小さな傷があることから。"}, {"category": "ことわざ", "grade": 6, "prompt": "「強い人がさらに強い武器や力を得て、いっそう強くなること」を表すことわざは？", "answer": "鬼に金棒", "distractors": ["猫に小判", "豚に真珠", "渡りに船"], "note": "おににかなぼう：もともと強い鬼が金棒を持つことから。"}, {"category": "ことわざ", "grade": 6, "prompt": "「人のうわさや悪口も、しばらくすれば自然に消えて忘られる」ということわざは？", "answer": "人の噂も七十五日", "distractors": ["壁に耳あり障子に目あり", "口は禍の元", "嘘から出た誠"], "note": "世間の人の関心は長くは続かないという意味。"}];
 
  const TARGET_CORRECT = 10;
+ const MAX_WRONG = 5;
  const STORAGE_KEY = "kanji_lock_nagoya_nanzan_v1";
  const HISTORY_KEY = "kanji_lock_nagoya_nanzan_history_v1";
 
  let state = {
  correctCount: 0,
+ wrongCount: 0,
  streak: 0,
  gradeFilter: "all",
  mode: "mixed",
@@ -1409,6 +1423,7 @@
  const progressText = document.getElementById("progressText");
  const remainingText = document.getElementById("remainingText");
  const streakText = document.getElementById("streakText");
+ const wrongCountText = document.getElementById("wrongCountText");
  const stampRow = document.getElementById("stampRow");
  const quizCard = document.getElementById("quizCard");
  const unlockCard = document.getElementById("unlockCard");
@@ -1474,6 +1489,9 @@
  const rem = Math.max(0, TARGET_CORRECT - state.correctCount);
  remainingText.textContent = rem === 0 ? "達成！" : `あと ${rem} 問`;
  streakText.textContent = `連続正解: ${state.streak}`;
+ wrongCountText.textContent = `まちがい: ${state.wrongCount} / ${MAX_WRONG}`;
+ wrongCountText.style.fontWeight = state.wrongCount >= 4 ? "800" : "600";
+ wrongCountText.style.background = state.wrongCount >= 4 ? "#ffe4e6" : "#fff1f2";
 
  stampRow.innerHTML = "";
  for (let i = 0; i < TARGET_CORRECT; i++) {
@@ -1613,6 +1631,15 @@
  checkHandwritingBtn.disabled = !hasInk;
  drawHintMsg.classList.toggle("hidden", hasInk);
  }
+
+ const canvasBoxEl = drawCanvas.parentElement;
+ [drawCanvas, canvasBoxEl].forEach((el) => {
+ if (!el) return;
+ el.addEventListener("contextmenu", (e) => e.preventDefault());
+ el.addEventListener("selectstart", (e) => e.preventDefault());
+ el.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+ el.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+ });
 
  drawCanvas.addEventListener("pointerdown", (e) => {
  if (state.answered) return;
@@ -1799,9 +1826,19 @@
  feedbackTitle.textContent = "⭕ せいかい！";
  } else {
  state.streak = 0;
+ state.wrongCount += 1;
  playTone("wrong");
  feedbackArea.className = "feedback-banner ng";
- feedbackTitle.textContent = "❌ おしい！";
+ if (state.wrongCount >= MAX_WRONG) {
+ state.correctCount = 0;
+ state.wrongCount = 0;
+ state.usedKanjiIndices = [];
+ state.usedVocabIndices = [];
+ feedbackTitle.textContent = "💥 5回まちがえたため、正解が 0 に戻りました！";
+ showToast("5回ミスで0問目に戻りました");
+ } else {
+ feedbackTitle.textContent = `❌ おしい！（まちがい ${state.wrongCount} / ${MAX_WRONG}）`;
+ }
  }
  feedbackDetail.textContent = explanation;
  feedbackArea.classList.remove("hidden");
@@ -1820,6 +1857,7 @@
  function restartChallenge() {
  state.pendingResetOnReturn = false;
  state.correctCount = 0;
+ state.wrongCount = 0;
  state.streak = 0;
  state.usedKanjiIndices = [];
  state.usedVocabIndices = [];
@@ -2018,24 +2056,41 @@
  hwNextBtn.classList.remove("hidden");
  } else {
  state.streak = 0;
+ state.wrongCount += 1;
  playTone("wrong");
- renderProgress();
  let reason = "お手本と形がちがうようです。";
  if (!res.bigEnough) {
  reason = "もう少し大きく書いてみよう。";
  } else if (res.strokeDiff > res.maxAllowedDiff) {
  reason = `画数がちがうようです（${res.strokeCount}画／お手本${res.expectedStrokes}画）。`;
  }
- addHistoryEntry(`手書き「${item.kanji}」`, false, `再挑戦（一致度 ${res.shapeScore}%／${res.strokeCount}画）`);
+ addHistoryEntry(`手書き「${item.kanji}」`, false, `不一致（一致度 ${res.shapeScore}%／${res.strokeCount}画）`);
 
  hwFeedbackBox.className = "hw-inline-feedback ng";
- hwFeedbackTitle.textContent = `❌ もう一回（一致度 ${res.shapeScore}%）`;
+ checkHandwritingBtn.classList.add("hidden");
+
+ if (state.wrongCount >= MAX_WRONG) {
+ state.answered = true;
+ state.correctCount = 0;
+ state.wrongCount = 0;
+ state.usedKanjiIndices = [];
+ state.usedVocabIndices = [];
+ renderProgress();
+ hwFeedbackTitle.textContent = "💥 5回まちがえたため、正解が 0 に戻りました！";
+ hwFeedbackDetail.textContent = reason + " 落ち着いて0からやり直そう。";
+ hwFeedbackBox.classList.remove("hidden");
+ hwNextBtn.textContent = "0からやり直す →";
+ hwNextBtn.classList.remove("hidden");
+ showToast("5回ミスで0問目に戻りました");
+ } else {
+ renderProgress();
+ hwFeedbackTitle.textContent = `❌ もう一回（ミス ${state.wrongCount}/${MAX_WRONG}・一致度 ${res.shapeScore}%）`;
  hwFeedbackDetail.textContent = reason;
  hwFeedbackBox.classList.remove("hidden");
- checkHandwritingBtn.classList.add("hidden");
  selfGradeBtns.classList.remove("hidden");
  retryBtn.textContent = "もう一回書く";
  confirmBtn.textContent = state.correctCount + 1 >= TARGET_CORRECT ? "合ってるのでクリア →" : "合ってるので次へ →";
+ }
  }
  });
 
